@@ -1,0 +1,44 @@
+# Supabase 免费版连续 7 天没有请求就会自动 pause（2026-12 被停过一次）。
+# 这里每周一、周四各查一次数据库，保持项目"活跃"。
+# 表都开了 RLS 且没有 policy，用 publishable key 查只会拿到 []，读不到任何数据，
+# 但请求会真实打到 Postgres，算作活动。
+# 请求失败（比如项目已经被停了）这个 workflow 会变红，GitHub 会发邮件提醒。
+# 升级 Supabase Pro 之后可以删掉这个文件。
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '23 14 * * 1,4' # 每周一、周四 14:23 UTC，两次之间最多隔 4 天
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Supabase
+        env:
+          SUPABASE_URL: https://lvdywkelhtyzfjszcnuc.supabase.co
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_KEY" ]; then
+            echo "::error::缺少 secret SUPABASE_PUBLISHABLE_KEY（Supabase → Project Settings → API Keys 里的 publishable key）"
+            exit 1
+          fi
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' \
+              -H "apikey: $SUPABASE_KEY" \
+              -H "Authorization: Bearer $SUPABASE_KEY" \
+              "$SUPABASE_URL/rest/v1/users?select=id&limit=1" || true)
+            echo "第 $i 次：HTTP $code"
+            if [ "${code:0:1}" = "2" ]; then
+              echo "Supabase 正常 ✅"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::Supabase 连续 3 次没响应（HTTP $code），项目可能已经被 pause，去 dashboard 看一下"
+          exit 1
