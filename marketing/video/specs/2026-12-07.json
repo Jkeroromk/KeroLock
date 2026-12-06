@@ -1,0 +1,23 @@
+{"videos":[
+{"id":"V1","langs":["en","zh"],"scenes":[
+ {"scene":"today","ms":4000,"caption":{"en":"Leg day?\nYour protein goal *goes up*","zh":"练腿日\n蛋白目标*自动加*"}},
+ {"scene":"train","ms":3500,"caption":{"en":"Training day: *+20 g protein*","zh":"训练日 *蛋白+20g*"}},
+ {"scene":"today","ms":3500,"caption":{"en":"Rest day? *Back to normal.*","zh":"休息日 *恢复原样*"}}]},
+{"id":"V2","langs":["en","zh"],"scenes":[
+ {"scene":"today","ms":3500,"caption":{"en":"Forgot to log the weekend?","zh":"周末忘了记？"}},
+ {"scene":"log","ms":4500,"caption":{"en":"Pick the day.\n*Fill it in Monday.*","zh":"选那天\n*周一再补上*"}},
+ {"scene":"buddy","ms":3000,"caption":{"en":"Up to *6 days back*","zh":"前*6天*都能补"}}]},
+{"id":"V3","langs":["en","zh"],"scenes":[
+ {"scene":"train","ms":4500,"caption":{"en":"No idea what to do\n*at the gym?*","zh":"到了健身房\n*不知道练啥？*"}},
+ {"scene":"train","ms":3500,"caption":{"en":"Just do *the next set*","zh":"跟着做*下一组*"}},
+ {"scene":"today","ms":3000,"caption":{"en":"It's all *on today's dial*","zh":"练完 *表盘上都有*"}}]},
+{"id":"V4","langs":["en","zh"],"scenes":[
+ {"scene":"buddy","ms":4500,"caption":{"en":"I ghosted my app\nfor *3 days*","zh":"我三天\n没打开*App*"}},
+ {"scene":"buddy","ms":3500,"caption":{"en":"No red warnings.\n*He just waited.*","zh":"没有红字\n*它就在等我*"}},
+ {"scene":"today","ms":3000,"caption":{"en":"Logged one meal. *He grew.*","zh":"记了一餐 *它长大了*"}}]},
+{"id":"V5","langs":["en","zh"],"scenes":[
+ {"scene":"today","ms":2500,"caption":{"en":"Green flags\nin a *calorie app*","zh":"记录App的\n*加分项*"}},
+ {"scene":"log","ms":3000,"caption":{"en":"Estimates you *can edit*","zh":"估算*可以改*"}},
+ {"scene":"train","ms":3000,"caption":{"en":"Counts your *rest time*","zh":"帮你*数组间休息*"}},
+ {"scene":"couple","ms":3000,"caption":{"en":"Room you build *together*","zh":"两人*一起攒*小屋"}}]}
+]}
