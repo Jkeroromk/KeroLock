@@ -12,6 +12,7 @@ import { Orbit } from './orbit';
 import { SLOT_COUNT, STRIDE, World, type TapHit } from './world';
 import { CoachInstance, loadCoachAssets } from '@/components/pet/coachModel';
 import { loadCoupleAssets } from './plushAssets';
+import { loadBakedRoom } from './baked';
 
 /**
  * The couple's 3D room: the two of you (Tripo plush dolls) and 豆豆 (the 3D
@@ -72,6 +73,8 @@ export default function CoupleRoom(props: CoupleRoomProps) {
   // The scene is built once; props are pushed into it below.
   const world = useMemo(() => new World({ me: me.gender, partner: partner.gender, petKind: pet.kind, petStage: pet.stage }), []);
   const orbit = useMemo(() => new Orbit(), []);
+  // the first frames push in from further out (skipped with Reduce Motion)
+  useEffect(() => { orbit.intro(reduced); }, [orbit]);
   const link = useRef<Link>({ camera: null, w: 1, h: 1 }).current;
   const overlay = useSharedValue<number[]>(new Array(SLOT_COUNT * STRIDE).fill(0));
   useEffect(() => () => world.dispose(), [world]);
@@ -88,9 +91,17 @@ export default function CoupleRoom(props: CoupleRoomProps) {
     let alive = true;
     loadCoupleAssets()
       .then((a) => { if (alive) world.usePlush(a); })
-      .catch((e) => { if (__DEV__) console.warn('[CoupleRoom] plush room failed to load, keeping the toon room:', e); });
+      .catch((e) => { if (__DEV__) console.warn('[CoupleRoom] plush room failed to load, keeping the toon room:', e); })
+      // then the room itself with its lighting baked in Blender (baked.ts); the plush people stay
+      .then(() => loadBakedRoom())
+      .then((b) => {
+        if (!alive) return;
+        world.useBaked(b);
+        orbit.limitTheta(-0.3, Math.PI / 2 + 0.3); // stay on the open sides
+      })
+      .catch((e) => { if (__DEV__) console.warn('[CoupleRoom] baked room failed to load, keeping the plush room:', e); });
     return () => { alive = false; };
-  }, [world]);
+  }, [world, orbit]);
 
   // latest callbacks for the gesture handlers
   const propsRef = useRef(props);
@@ -166,7 +177,12 @@ export default function CoupleRoom(props: CoupleRoomProps) {
     onDeactivate: (e) => {
       if (e.canceled || !link.camera) return;
       const hit = world.tap(e.x, e.y, link.w, link.h, link.camera);
-      if (hit) onHit(hit);
+      if (hit) {
+        // fly over to it (closer for the small things), like the room on jkeroro.com
+        const near = hit.kind === 'pet' || hit.kind === 'bottles' || hit.kind === 'frame' || hit.kind === 'lamp';
+        if (!reduced) orbit.focus(world.focusPoint, near ? 9 : 12);
+        onHit(hit);
+      } else orbit.unfocus();
     },
   });
   const gesture = useSimultaneousGestures(pan, pinch, tap);
