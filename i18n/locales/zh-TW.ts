@@ -16,6 +16,8 @@ const zhTW = {
     plates: '今日餐點',
     streakDays: '連續 {n} 天',
     ofGoal: '目標 {goal}',
+    receiptTitle: '今日小票', eaten: '已攝取', trainingBonus: '訓練日加成',
+    receiptFooter: 'LOCK IN · 還差 {n} 就鎖上', receiptLocked: 'LOCKED · 今天鎖上了', receiptLogged: '已記帳',
   },
   log: {
     addToList: "加入清單", viewList: "查看", listTitle: "待記錄清單", listSummary: "{n} 項 · {kcal} kcal · 蛋白質 {p}g", listTotal: "合計", listEmpty: "清單是空的。掃碼、拍照後點「加入清單」，最後一起記錄。", clearList: "清空", clearListConfirm: "清空待記錄清單？", keepScanning: "繼續新增", logAll: "全部記錄（{n}）", addedToList: "已加入清單 · {food}", listCount: "清單裡共 {n} 項", loggedAll: "已記錄 {n} 項", logAllPartial: "有 {n} 項沒記上，還留在清單裡，稍後再試。", removeItem: "移除", lessServing: "減少份數", moreServing: "增加份數",
