@@ -1,5 +1,5 @@
 # Supabase 免费版连续 7 天没有请求就会自动 pause（2026-12 被停过一次）。
-# 这里每周一、周四各查一次数据库，保持项目"活跃"。
+# 这里每 8 小时查一次数据库（每天 3 次），保持项目"活跃"；之前每周两次不够，2026-12-13 又收到了暂停警告。
 # 表都开了 RLS 且没有 policy，用 publishable key 查只会拿到 []，读不到任何数据，
 # 但请求会真实打到 Postgres，算作活动。
 # 请求失败（比如项目已经被停了）这个 workflow 会变红，GitHub 会发邮件提醒。
@@ -8,7 +8,7 @@ name: Supabase keep-alive
 
 on:
   schedule:
-    - cron: '23 14 * * 1,4' # 每周一、周四 14:23 UTC，两次之间最多隔 4 天
+    - cron: '23 */8 * * *' # 每天 00:23、08:23、16:23 UTC
   workflow_dispatch:
 
 permissions:
