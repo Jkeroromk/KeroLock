@@ -4,7 +4,8 @@ import { authenticateRequest } from '@/lib/auth';
 
 // DELETE /api/social/blocks/[userId] — unblock a user I blocked.
 // The old friendship is not restored; they would need to re-add each other.
-export async function DELETE(_request: NextRequest, { params }: { params: { userId: string } }) {
+export async function DELETE(_request: NextRequest, { params: paramsPromise }: { params: Promise<{ userId: string }> }) {
+  const params = await paramsPromise;
   const auth = await authenticateRequest();
   if (auth instanceof NextResponse) return auth;
   const { userId } = auth;

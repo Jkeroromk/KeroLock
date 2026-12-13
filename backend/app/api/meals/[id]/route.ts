@@ -6,7 +6,8 @@ import { parseNutrition } from '@/lib/nutrition';
 import { cleanText } from '@/lib/sanitize';
 
 // DELETE /api/meals/[id] — delete a meal
-export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+export async function DELETE(request: NextRequest, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const authResult = await authenticateRequest();
   if (authResult instanceof NextResponse) return authResult;
   const { userId } = authResult;
@@ -26,7 +27,8 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
 }
 
 // PATCH /api/meals/[id] — update a meal's nutrition info
-export async function PATCH(request: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(request: NextRequest, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const authResult = await authenticateRequest();
   if (authResult instanceof NextResponse) return authResult;
   const { userId } = authResult;
