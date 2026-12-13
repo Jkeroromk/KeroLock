@@ -276,7 +276,7 @@ type ButtonVariant = 'primary' | 'solid' | 'outline';
  * solid:   ink on paper / paper on ink
  * outline: stroked, transparent
  */
-export function Button({ label, onPress, variant = 'primary', icon, loading, disabled, style, accessibilityLabel }: {
+export function Button({ label, onPress, variant = 'primary', icon, loading, disabled, style, accessibilityLabel, labelColor }: {
   label: string;
   onPress?: () => void;
   variant?: ButtonVariant;
@@ -285,13 +285,16 @@ export function Button({ label, onPress, variant = 'primary', icon, loading, dis
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
+  /** Overrides the label/icon color, for screens with a fixed background that ignores the theme (e.g. the always-dark camera). */
+  labelColor?: string;
 }) {
   const c = useTheme();
-  const palette = {
+  const base = {
     primary: { bg: c.accent, border: c.ink, fg: c.onAccent },
     solid: { bg: c.textPrimary, border: c.textPrimary, fg: c.backgroundPrimary },
     outline: { bg: 'transparent', border: c.borderPrimary, fg: c.textPrimary },
   }[variant];
+  const palette = labelColor ? { ...base, fg: labelColor } : base;
   const inactive = disabled || loading;
   return (
     <PressScale
