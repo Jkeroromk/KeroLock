@@ -710,14 +710,15 @@ export class World {
     shared.uLayers.value = a.maps.layers;
     const mats: Record<string, THREE.ShaderMaterial> = {};
     const pics: Record<string, THREE.Texture> = { pic_board: this.tex.boardSoft, pic_0: this.tex.framePics[0], pic_1: this.tex.framePics[1] };
-    const STATIC = new Set(['shell', 'floor', 'walls', 'rug', 'decor']);
+    const FURNITURE = new Set(['sofa', 'table', 'bed', 'pouf', 'plant_pot', 'plant_leaves', 'lamp_base', 'lamp_shade']);
     const meshes: Record<string, THREE.Mesh> = {};
     for (const name of a.info.meshes) {
       // a copy: the loaded pack is cached for the next visit, and this one gets moved about
       const g = a.meshes[name].clone();
-      if (pics[name]) pictureUv(g); else ensurePicAttr(g);
+      ensurePicAttr(g);
+      if (pics[name]) pictureUv(g);
       const m = new THREE.Mesh(g, (mats[name] = bakedMaterial(shared, pics[name])));
-      if (!STATIC.has(name)) {
+      if (FURNITURE.has(name)) {
         // furniture pops when tapped: scale it about its own foot, not the room's origin
         g.computeBoundingBox();
         const b = g.boundingBox!;
@@ -1181,7 +1182,7 @@ const sunk = (shown: number) => -(1 - shown) * (WALL_H - 0.3);
 const TMP_C = new THREE.Color();
 /** Furniture slot → the baked meshes its tint colours. */
 const BAKED_SLOT: Partial<Record<HomeSlot, string[]>> = {
-  sofa: ['sofa'], rug: ['rug'], wall: ['walls'], floor: ['floor'], lamp: ['lamp_shade'], plant: ['plant_leaves'], bed: ['bed'], table: ['table'],
+  sofa: ['sofa'], rug: ['rug'], wall: ['wall_back', 'wall_left'], floor: ['floor'], lamp: ['lamp_shade'], plant: ['plant_leaves'], bed: ['bed'], table: ['table'],
 };
 const DAY = new THREE.Color('#F2F1EC');
 const NIGHT = new THREE.Color('#2A2F45');

@@ -119,9 +119,9 @@ hole = bpy.context.object; hole.hide_render = hole.hide_viewport = True
 bo = back.modifiers.new('win', 'BOOLEAN'); bo.object = hole; bo.operation = 'DIFFERENCE'
 back.modifiers.move(1, 0)
 bpy.ops.mesh.primitive_torus_add(major_radius=0.88, minor_radius=0.07, major_segments=64, minor_segments=16, location=P(0.6, 1.95, -R+0.02), rotation=(math.pi/2, 0, 0))
-bpy.context.object.data.materials.append(wood)
+bpy.context.object.name = 'window_ring'; bpy.context.object.data.materials.append(wood)
 bpy.ops.mesh.primitive_cylinder_add(radius=0.04, depth=1.7, vertices=16, location=P(0.6, 1.95, -R-0.1), rotation=(0, math.pi/2, 0))
-bpy.context.object.data.materials.append(wood)
+bpy.context.object.name = 'window_bar'; bpy.context.object.data.materials.append(wood)
 # a shelf on the back wall
 box('shelf_back', 1.9, 3.5, 1.7, 1.76, -R, -R+0.32, wood, 0.01)
 

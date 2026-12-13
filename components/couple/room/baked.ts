@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { File } from 'expo-file-system';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { loadTexture, localUri, shims } from '@/components/pet/coachModel';
+import { localUri, shims } from '@/components/pet/coachModel';
 
 /**
  * The couple room with its lighting baked in Blender, the way the room on
- * jkeroro.com is made (Jkeroromk/3D-portfolio): the shell and furniture share
- * one atlas UV; albedo.jpg holds their colours (untinted: each furniture
- * slot's tint is multiplied on top), and the lightmaps hold light only:
+ * jkeroro.com is made (Jkeroromk/3D-portfolio). Every object is baked on its
+ * own and then packed into two atlases: albedo.jpg (UV 0) holds the colours
+ * (untinted: each furniture slot's tint is multiplied on top), and the
+ * lightmaps (UV 1) hold light only:
  *   lm_day     daylight (sun, sky)                  RGB
  *   lm_night   the dim night base (moon, sky)       RGB
  *   lm_layers  lamp, string lights, accent (sconce + candle), baked in white
@@ -16,17 +17,31 @@ import { loadTexture, localUri, shims } from '@/components/pet/coachModel';
  * People and 豆豆 move, so they stay real-time (scene lights) with a soft
  * contact shadow each.
  *
- * Built by tools/couple-room/build.py + bake.py (Blender, headless).
+ * Built by tools/couple-room: build.py + bake.py (Blender, headless), then pack.py.
  */
 
 const PACK = require('@/assets/couple/3d/baked/room.glb');
 const INFO = require('@/assets/couple/3d/baked/room.json') as BakedInfo;
 const TEX = {
-  albedo: [require('@/assets/couple/3d/baked/albedo.jpg'), 2048],
-  day: [require('@/assets/couple/3d/baked/lm_day.jpg'), 1024],
-  night: [require('@/assets/couple/3d/baked/lm_night.jpg'), 1024],
-  layers: [require('@/assets/couple/3d/baked/lm_layers.jpg'), 1024],
+  albedo: require('@/assets/couple/3d/baked/albedo.jpg'),
+  day: require('@/assets/couple/3d/baked/lm_day.jpg'),
+  night: require('@/assets/couple/3d/baked/lm_night.jpg'),
+  layers: require('@/assets/couple/3d/baked/lm_layers.jpg'),
 } as const;
+
+/** A JPEG expo-gl uploads from a local file (as coachModel's loadTexture, any size). */
+async function loadJpg(mod: number, w: number, h: number) {
+  const uri = await localUri(mod);
+  const t = new THREE.Texture();
+  t.image = { data: { localUri: uri }, width: w, height: h } as any;
+  (t as any).isDataTexture = true; // EXGL's non-DOM upload path
+  t.flipY = false; // glTF UV convention
+  t.colorSpace = THREE.NoColorSpace; // decoded in the shader
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
 
 export interface BakedInfo {
   enc: { day: number; night: number; layers: [number, number, number] };
@@ -36,6 +51,7 @@ export interface BakedInfo {
   sconce: [number, number, number];
   flame: [number, number, number];
   meshes: string[];
+  atlas: { albedo: [number, number]; light: [number, number] };
 }
 
 export interface BakedAssets {
@@ -52,8 +68,8 @@ export function loadBakedRoom(): Promise<BakedAssets> {
     shims();
     const entries = await Promise.all(
       (Object.keys(TEX) as (keyof typeof TEX)[]).map(async (k) => {
-        const t = await loadTexture(TEX[k][0], false, TEX[k][1]);
-        return [k, t] as const;
+        const [w, h] = k === 'albedo' ? INFO.atlas.albedo : INFO.atlas.light;
+        return [k, await loadJpg(TEX[k], w, h)] as const;
       }),
     );
     const maps = Object.fromEntries(entries) as BakedAssets['maps'];
@@ -90,10 +106,15 @@ export type BakedShared = ReturnType<typeof bakedShared>;
 
 const vertex = /* glsl */ `
   varying vec2 vUv;
+  varying vec2 vLm;
   varying vec2 vPic;
   attribute vec2 pic;
+  #ifndef USE_UV1
+  attribute vec2 uv1;
+  #endif
   void main() {
     vUv = uv;
+    vLm = uv1;
     vPic = pic;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
@@ -116,6 +137,7 @@ const fragment = /* glsl */ `
   uniform vec3 uTint;
   uniform vec3 uEmit;
   varying vec2 vUv;
+  varying vec2 vLm;
   varying vec2 vPic;
 
   vec3 toLinear(vec3 c) { return pow(c, vec3(2.2)); }
@@ -126,9 +148,9 @@ const fragment = /* glsl */ `
     vec3 albedo = toLinear(texture2D(uAlbedo, vUv).rgb);
     // the photos are sRGB DataTextures (decoded by the GPU) whose first row is the bottom
     if (uHasPicture > 0.5) albedo = texture2D(uPicture, vPic).rgb;
-    vec3 d = texture2D(uDay, vUv).rgb;
-    vec3 n = texture2D(uNightMap, vUv).rgb;
-    vec3 l = texture2D(uLayers, vUv).rgb;
+    vec3 d = texture2D(uDay, vLm).rgb;
+    vec3 n = texture2D(uNightMap, vLm).rgb;
+    vec3 l = texture2D(uLayers, vLm).rgb;
     vec3 light = mix(d * d * uEnc.x, n * n * uEnc.y, uNight);
     l = l * l * uLayerEnc;
     light += l.r * uLamp + l.g * uString + l.b * uAccent;
@@ -168,8 +190,9 @@ export function pictureUv(g: THREE.BufferGeometry) {
   g.setAttribute('pic', new THREE.BufferAttribute(a, 2));
 }
 
-/** Every geometry needs the attribute the shader declares. */
+/** Every geometry needs the attributes the shader declares. */
 export function ensurePicAttr(g: THREE.BufferGeometry) {
+  if (!g.attributes.uv1) throw new Error('baked room: mesh without a lightmap UV');
   if (!g.attributes.pic) g.setAttribute('pic', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
 }
 
