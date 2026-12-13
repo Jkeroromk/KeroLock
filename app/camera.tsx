@@ -238,7 +238,8 @@ export default function CameraScreen() {
                   <Button label={t('perm.openSettings')} onPress={() => Linking.openSettings()} style={{ alignSelf: 'stretch', marginTop: 6 }} />
                 </>
               )}
-              <Button label={t('camera.fromLibrary')} variant="outline" onPress={pickFromLibrary} style={{ alignSelf: 'stretch', borderColor: LINE }} />
+              {/* This screen is always dark, so pin the label to PAPER; the theme's textPrimary is black in light mode and vanished here. */}
+              <Button label={t('camera.fromLibrary')} variant="outline" labelColor={PAPER} onPress={pickFromLibrary} style={{ alignSelf: 'stretch', borderColor: LINE }} />
             </>
           )}
         </View>
