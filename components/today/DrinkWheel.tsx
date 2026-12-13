@@ -160,7 +160,7 @@ export default function DrinkWheel({ visible, anchor, onClose, onAdd, onCustom }
                 style={{
                   width: ITEM, height: ITEM, borderRadius: ITEM / 2, borderWidth: 2, borderColor: c.ink,
                   backgroundColor: on ? c.accent : c.cardBackground, alignItems: 'center', justifyContent: 'center', opacity: dimmed ? 0.55 : 1,
-                  shadowColor: c.ink, shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 3, height: 3 },
+                  shadowColor: c.ink, shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 3, height: 3 },
                 }}
               >
                 <Ionicons name={d.icon as any} size={20} color={on ? c.onAccent : c.textPrimary} />

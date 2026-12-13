@@ -73,7 +73,7 @@ function LogTabButton(props: any) {
       accessibilityState={{ selected: isSelected }}
       style={wrapper}
     >
-      <View style={{ marginTop: variant === 'raised' ? -34 : 0, transform: [{ rotate: '-4deg' }] }}>
+      <View style={{ marginTop: variant === 'raised' ? -34 : 0 }}>
         <HardShadow color={colors.ink} radius={radius} offset={variant === 'rail' ? 3 : 4}>
           <View
             style={{

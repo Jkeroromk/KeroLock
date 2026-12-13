@@ -60,7 +60,7 @@ export default function AboutScreen() {
     <SettingsPage title={t('about.title')}>
       <Card padding={18} style={{ marginBottom: 6 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <HardShadow color={c.cardShadow} radius={17} offset={4} style={{ transform: [{ rotate: '-4deg' }] }}>
+          <HardShadow color={c.cardShadow} radius={17} offset={4}>
             <Image source={appIcon.preview} style={{ width: 72, height: 72, borderRadius: 16 }} accessibilityIgnoresInvertColors />
           </HardShadow>
           <View style={{ flex: 1 }}>

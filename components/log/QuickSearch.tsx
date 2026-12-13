@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Image, ActivityIndicator, Pressable, Keyboard } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@/components/ui/Text';
-import { Button, Card, Chip, IconButton, Label, PressScale, STROKE, TextField } from '@/components/ui/bxc';
+import { Button, Card, Chip, IconButton, Label, PressScale, TextField } from '@/components/ui/bxc';
+import { ReceiptPaper, ReceiptRule, ReceiptHeading, Leader, RECEIPT } from '@/components/ui/receipt';
 import { useTheme } from '@/hooks/useTheme';
 import { useTranslation } from '@/i18n';
 import { FONTS } from '@/constants/fonts';
@@ -118,8 +119,6 @@ export default function QuickSearch({ onPick, onAiError, quotaBadge, onQuotaPres
     );
   }
 
-  const sectionTitle = (label: string) => <Label style={{ marginTop: 18, marginBottom: 8 }}>{label}</Label>;
-
   return (
     <View>
       <TextField
@@ -140,20 +139,22 @@ export default function QuickSearch({ onPick, onAiError, quotaBadge, onQuotaPres
         !q ? <ActivityIndicator style={{ marginTop: 24 }} color={c.textPrimary} /> : null
       ) : matchingRecents.length > 0 ? (
         <>
-          {sectionTitle(t('quickLog.recent'))}
-          <View style={{ gap: 8 }}>
-            {matchingRecents.map((r) => (
+          <ReceiptPaper style={{ marginTop: 16 }} padding={16}>
+            <ReceiptHeading>{t('quickLog.recent')}</ReceiptHeading>
+            {matchingRecents.map((r, i) => (
               <FoodRow
                 key={`r-${r.food}`}
+                first={i === 0}
                 title={recentName(r.food)}
-                detail={`${Math.round(r.calories)} kcal · P ${Math.round(r.protein)}g · C ${Math.round(r.carbs)}g · F ${Math.round(r.fat)}g`}
+                kcal={Math.round(r.calories)}
+                detail={`P ${Math.round(r.protein)}g · C ${Math.round(r.carbs)}g · F ${Math.round(r.fat)}g`}
                 badge={r.count > 1 ? t('quickLog.timesN', { n: String(r.count) }) : undefined}
                 imageUri={r.image_url ?? undefined}
                 icon="time-outline"
                 onPress={() => pickRecent(r)}
               />
             ))}
-          </View>
+          </ReceiptPaper>
         </>
       ) : !q ? (
         <Text style={{ fontSize: 14, lineHeight: 20, color: c.textSecondary, marginTop: 18 }}>{t('quickLog.recentEmpty')}</Text>
@@ -162,21 +163,23 @@ export default function QuickSearch({ onPick, onAiError, quotaBadge, onQuotaPres
       {/* Library */}
       {q ? (
         <>
-          {sectionTitle(t('quickLog.library'))}
           {searching && results.length === 0 ? (
             <ActivityIndicator color={c.textPrimary} style={{ marginVertical: 12 }} />
           ) : results.length > 0 ? (
-            <View style={{ gap: 8 }}>
-              {results.map((f) => (
+            <ReceiptPaper style={{ marginTop: 16 }} padding={16}>
+              <ReceiptHeading>{t('quickLog.library')}</ReceiptHeading>
+              {results.map((f, i) => (
                 <FoodRow
                   key={`f-${f.id}`}
+                  first={i === 0}
                   title={displayName(f)}
-                  detail={`${t('quickLog.per100')} · ${Math.round(f.calories)} kcal · P ${r1(f.protein)}g`}
+                  kcal={Math.round(f.calories)}
+                  detail={`${t('quickLog.per100')} · P ${r1(f.protein)}g`}
                   icon="nutrition-outline"
                   onPress={() => { Keyboard.dismiss(); setPicked(f); }}
                 />
               ))}
-            </View>
+            </ReceiptPaper>
           ) : (
             <Text style={{ fontSize: 14, color: c.textSecondary }}>
               {searchError ? t('quickLog.searchFailed') : t('quickLog.noResults', { q })}
@@ -217,39 +220,47 @@ export default function QuickSearch({ onPick, onAiError, quotaBadge, onQuotaPres
   );
 }
 
-function FoodRow({ title, detail, badge, imageUri, icon, onPress }: {
+/** One item on the menu paper: name ····· kcal, macros under it, then "+". */
+function FoodRow({ title, kcal, detail, badge, imageUri, icon, onPress, first }: {
   title: string;
+  kcal: number;
   detail: string;
   badge?: string;
   imageUri?: string;
   icon: string;
   onPress: () => void;
+  first?: boolean;
 }) {
-  const c = useTheme();
   return (
-    <PressScale
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={`${title}, ${detail}`}
-      style={{
-        flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, minHeight: 60,
-        borderRadius: 16, borderWidth: STROKE.card, borderColor: c.borderPrimary, backgroundColor: c.cardBackground,
-      }}
-    >
-      <View style={{ width: 40, height: 40, borderRadius: 11, overflow: 'hidden', backgroundColor: c.cardBackgroundSecondary, alignItems: 'center', justifyContent: 'center' }}>
+    <View>
+      {first ? null : <ReceiptRule style={{ marginVertical: 2 }} color={RECEIPT.faint} />}
+      <PressScale
+        onPress={onPress}
+        scaleTo={0.98}
+        accessibilityRole="button"
+        accessibilityLabel={`${title}, ${kcal} kcal, ${detail}`}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, minHeight: 56 }}
+      >
         {imageUri ? (
-          <Image source={{ uri: imageUri }} style={{ width: 40, height: 40 }} accessibilityIgnoresInvertColors />
+          <Image source={{ uri: imageUri }} style={{ width: 36, height: 36, borderRadius: 2 }} accessibilityIgnoresInvertColors />
         ) : (
-          <Ionicons name={icon as any} size={19} color={c.textPrimary} />
+          <Ionicons name={icon as any} size={18} color={RECEIPT.muted} style={{ width: 22 }} />
         )}
-      </View>
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text numberOfLines={2} style={{ fontSize: 15, fontWeight: '700', color: c.textPrimary }}>{title}</Text>
-        <Text numberOfLines={1} style={{ fontFamily: FONTS.mono, fontSize: 11, color: c.textSecondary }}>{detail}</Text>
-      </View>
-      {badge ? <Text style={{ fontFamily: FONTS.mono, fontSize: 11, color: c.textSecondary }}>{badge}</Text> : null}
-      <Ionicons name="add-circle" size={24} color={c.textPrimary} />
-    </PressScale>
+        <View style={{ flex: 1, gap: 2 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+            <Text numberOfLines={1} style={{ flexShrink: 1, fontSize: 15, fontWeight: '700', color: RECEIPT.ink }}>{title}</Text>
+            <Leader />
+            <Text style={{ fontFamily: FONTS.mono, fontSize: 14, fontWeight: '700', color: RECEIPT.ink }}>{kcal}</Text>
+          </View>
+          <Text numberOfLines={1} style={{ fontFamily: FONTS.mono, fontSize: 11, color: RECEIPT.muted }}>
+            {detail}{badge ? ` · ${badge}` : ''}
+          </Text>
+        </View>
+        <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: RECEIPT.ink, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name="add" size={18} color={RECEIPT.paper} />
+        </View>
+      </PressScale>
+    </View>
   );
 }
 

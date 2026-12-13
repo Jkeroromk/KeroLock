@@ -43,7 +43,7 @@ export default function CoupleEntryCard() {
           <UserAvatar image={couple.partner.avatarImage} name={couple.partner.name} size={40} radius={20} ring={c.ink} style={{ marginLeft: -12 }} />
         </View>
       ) : (
-        <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: '#0A0A0A', alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }}>
+        <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: '#0A0A0A', alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontSize: 22 }}>💕</Text>
         </View>
       )}

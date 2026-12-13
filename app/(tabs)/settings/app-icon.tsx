@@ -138,7 +138,7 @@ function IconTile({ icon, label, defaultLabel, selected, loading, onPress }: {
             <View style={{
               position: 'absolute', top: -8, right: -10, width: 28, height: 28, borderRadius: 14,
               backgroundColor: c.accent, borderWidth: 2, borderColor: c.ink,
-              alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-6deg' }],
+              alignItems: 'center', justifyContent: 'center'
             }}>
               <Ionicons name="checkmark" size={16} color={c.onAccent} />
             </View>

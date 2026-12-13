@@ -23,10 +23,10 @@ export default function SnapMealCard({ proteinLeft }: { proteinLeft: number }) {
       style={{
         flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 76, paddingHorizontal: 16, paddingVertical: 12,
         borderRadius: 20, borderWidth: 2, borderColor: c.ink, backgroundColor: c.accent, marginBottom: 14,
-        shadowColor: c.ink, shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 4, height: 4 },
+        shadowColor: c.ink, shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 4, height: 4 },
       }}
     >
-      <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }}>
+      <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: c.ink, alignItems: 'center', justifyContent: 'center' }}>
         <Ionicons name="camera-outline" size={24} color={c.accent} />
       </View>
       <View style={{ flex: 1 }}>

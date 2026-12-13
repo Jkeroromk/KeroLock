@@ -66,7 +66,7 @@ export default function LanguageSelectionScreen() {
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           {/* Title */}
           <View style={{ alignItems: 'center', marginBottom: 28 }}>
-            <HardShadow color={colors.cardShadow} radius={19} style={{ transform: [{ rotate: '-4deg' }] }}>
+            <HardShadow color={colors.cardShadow} radius={19}>
               <Image source={require('@/assets/icons/preview-open-lock.png')} style={{ width: 84, height: 84, borderRadius: 19 }} accessibilityIgnoresInvertColors accessibilityLabel="Lock" />
             </HardShadow>
             <Text accessibilityRole="header" style={{ fontSize: 44, fontWeight: '800', letterSpacing: -1.8, color: colors.textPrimary, marginTop: 20 }}>

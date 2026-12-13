@@ -69,7 +69,7 @@ export default function DrinkSheet({ visible, onClose, onAdd, initialKind = 'wat
                     style={{
                       width: '31.5%', height: 88, borderRadius: 18, borderWidth: 2, borderColor: c.ink,
                       backgroundColor: on ? c.accent : c.cardBackground, alignItems: 'center', justifyContent: 'center', gap: 3,
-                      shadowColor: c.ink, shadowOpacity: on ? 1 : 0, shadowRadius: 0, shadowOffset: { width: 3, height: 3 },
+                      shadowColor: c.ink, shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 3, height: 3 },
                     }}
                   >
                     <Ionicons name={d.icon as any} size={22} color={on ? c.onAccent : c.textPrimary} />
@@ -132,7 +132,7 @@ export default function DrinkSheet({ visible, onClose, onAdd, initialKind = 'wat
               style={{
                 height: 58, borderRadius: 29, borderWidth: 2, borderColor: c.ink, backgroundColor: c.accent, opacity: ml > 0 ? 1 : 0.4,
                 alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8,
-                shadowColor: c.ink, shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 4, height: 4 },
+                shadowColor: c.ink, shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 4, height: 4 },
               }}
             >
               <Ionicons name="water" size={20} color={c.onAccent} />

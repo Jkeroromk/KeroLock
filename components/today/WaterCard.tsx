@@ -115,7 +115,7 @@ export default function WaterCard({ waterMl, goalMl, log, kinds, canUndo, onAdd,
         <View>
           <WaterBottle level={goalMl > 0 ? waterMl / goalMl : 0} width={bottleW} height={Math.round(bottleW * 1.45)} celebrate={celebrate} splash={splash} />
           {isComplete ? (
-            <Sticker style={{ position: 'absolute', top: 34, alignSelf: 'center' }} rotate={-5}>
+            <Sticker style={{ position: 'absolute', top: 34, alignSelf: 'center' }}>
               <Text style={{ fontSize: 14, fontWeight: '800', color: c.onAccent }}>{t('water.goalDone')}</Text>
             </Sticker>
           ) : null}
@@ -155,7 +155,7 @@ export default function WaterCard({ waterMl, goalMl, log, kinds, canUndo, onAdd,
           accessibilityLabel={t('water.pickDrink')}
           style={{
             width: 52, height: 44, borderRadius: RADIUS.control, borderWidth: 2, borderColor: c.ink, backgroundColor: c.accent,
-            alignItems: 'center', justifyContent: 'center', shadowColor: c.ink, shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 3, height: 3 },
+            alignItems: 'center', justifyContent: 'center', shadowColor: c.ink, shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 3, height: 3 },
           }}
         >
           <Ionicons name="add" size={22} color={c.onAccent} />

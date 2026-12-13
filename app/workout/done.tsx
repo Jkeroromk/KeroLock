@@ -48,7 +48,7 @@ export default function WorkoutDoneScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: c.backgroundPrimary }} edges={['top', 'left', 'right', 'bottom']}>
       <ScrollView contentContainerStyle={{ padding: 18, gap: 14 }}>
         <Appear index={0}>
-          <Sticker rotate={-5} style={{ alignSelf: 'flex-start', marginBottom: 10 }}>
+          <Sticker style={{ alignSelf: 'flex-start', marginBottom: 10 }}>
             <Ionicons name="checkmark" size={14} color={c.onAccent} />
             <Text style={{ fontFamily: FONTS.mono, fontWeight: '700', fontSize: 12, color: c.onAccent }}>{t('train.completed')}</Text>
           </Sticker>
@@ -81,7 +81,7 @@ export default function WorkoutDoneScreen() {
                           {p.weight > 0 ? `${fmtWeightUnit(p.weight, unit)} × ${p.reps}` : `× ${p.reps}`}
                         </Text>
                       </View>
-                      {diff > 0 ? <Sticker rotate={-6}>{`+${fmtWeight(diff, unit)}`}</Sticker> : <Ionicons name="trophy" size={20} color={c.textPrimary} />}
+                      {diff > 0 ? <Sticker>{`+${fmtWeight(diff, unit)}`}</Sticker> : <Ionicons name="trophy" size={20} color={c.textPrimary} />}
                     </View>
                     {bump ? (
                       <Text style={{ fontSize: 13, color: c.textSecondary, marginLeft: 56 }}>{t('train.bumpLine', { w: fmtWeightUnit(bump.to, unit) })}</Text>

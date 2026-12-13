@@ -1,4 +1,4 @@
-import { View, ScrollView, TextInput, Alert, Vibration, Platform } from 'react-native';
+import { View, ScrollView, TextInput, Alert, Vibration, Platform, Pressable } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
@@ -6,6 +6,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '@/components/ui/Text';
 import { Bar, Button, Card, IconButton, Label, PressScale, Sticker } from '@/components/ui/bxc';
+import { ReceiptPaper, ReceiptRule, Marker, Stamp, RECEIPT } from '@/components/ui/receipt';
 import { useTheme } from '@/hooks/useTheme';
 import { useTranslation } from '@/i18n';
 import { FONTS } from '@/constants/fonts';
@@ -202,7 +203,7 @@ export default function WorkoutSessionScreen() {
         </View>
         <View style={[{ position: 'absolute', backgroundColor: c.backgroundPrimary, gap: 14 }, second]}>
           <PressScale onPress={() => setPicker(true)} scaleTo={0.97} accessibilityRole="button"
-            style={{ flex: 1, minHeight: 72, borderRadius: 28, borderWidth: 3, borderColor: c.ink, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', gap: 10, shadowColor: c.ink, shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 5, height: 5 } }}>
+            style={{ flex: 1, minHeight: 72, borderRadius: 28, borderWidth: 3, borderColor: c.ink, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', gap: 10, shadowColor: c.ink, shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 5, height: 5 } }}>
             <Ionicons name="add" size={44} color={c.onAccent} />
             <Text style={{ fontSize: 30, fontWeight: '800', color: c.onAccent }}>{t('train.addExercise')}</Text>
           </PressScale>
@@ -265,7 +266,7 @@ export default function WorkoutSessionScreen() {
           {t('train.elapsedLabel')} {mmss(elapsed)} · {t('train.exerciseOf', { i: String(ei + 1), n: String(exercises.length) })}{side ? '' : ` · ${t('train.volume')} ${volumeText}`}
         </Text>
         {curSet ? (
-          <Sticker rotate={3}>
+          <Sticker>
             <Text style={{ fontFamily: FONTS.mono, fontWeight: '700', fontSize: 12, color: c.onAccent }}>
               {t('train.setOf', { i: String(cur + 1), n: String(ex.sets.length) })}
             </Text>
@@ -376,7 +377,7 @@ export default function WorkoutSessionScreen() {
 
     const mainButton = (
       <PressScale onPress={main.onPress} disabled={saving} scaleTo={0.97} accessibilityRole="button"
-        style={{ flex: 1, minHeight: 72, borderRadius: 28, borderWidth: 3, borderColor: c.ink, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, shadowColor: c.ink, shadowOpacity: 1, shadowRadius: 0, shadowOffset: { width: 5, height: 5 } }}>
+        style={{ flex: 1, minHeight: 72, borderRadius: 28, borderWidth: 3, borderColor: c.ink, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16, shadowColor: c.ink, shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 5, height: 5 } }}>
         <Text numberOfLines={2} adjustsFontSizeToFit style={{ fontSize: 32, fontWeight: '800', letterSpacing: -0.8, textAlign: 'center', color: c.onAccent }}>{main.label}</Text>
       </PressScale>
     );
@@ -565,37 +566,38 @@ export default function WorkoutSessionScreen() {
               <Label>{t('train.setsDone', { done: String(doneSets), total: String(totalSets) })}</Label>
             </View>
 
-            <Card variant="hero" padding={16}>
+            {/* Scorecard: the exercise printed on receipt paper, one line per set. */}
+            <ReceiptPaper padding={16}>
               <View style={{ flexDirection: 'row', gap: 14, alignItems: 'center' }}>
                 <ExerciseThumb id={ex.id} size={64} highlight />
                 <View style={{ flex: 1, gap: 6 }}>
-                  <Text style={{ fontSize: 22, fontWeight: '800', letterSpacing: -0.6, color: c.textPrimary }}>{exerciseName(ex.id, language)}</Text>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                    {(getExercise(ex.id)?.muscles ?? []).map((m) => (
-                      <View key={m} style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8, borderWidth: 1.5, borderColor: c.borderSecondary }}>
-                        <Text style={{ fontFamily: FONTS.mono, fontSize: 11, color: c.textSecondary }}>{t(`train.muscle.${m}`)}</Text>
-                      </View>
-                    ))}
-                  </View>
+                  <Text style={{ fontSize: 22, fontWeight: '900', letterSpacing: -0.6, color: RECEIPT.ink }}>{exerciseName(ex.id, language)}</Text>
+                  <Text style={{ fontFamily: FONTS.mono, fontSize: 11, color: RECEIPT.muted }}>
+                    {(getExercise(ex.id)?.muscles ?? []).map((m) => t(`train.muscle.${m}`)).join(' / ')}
+                  </Text>
                 </View>
-                <IconButton icon="ellipsis-horizontal" onPress={confirmRemoveExercise} accessibilityLabel={t('train.removeExercise')} style={{ borderWidth: 0 }} />
+                <Pressable onPress={confirmRemoveExercise} accessibilityRole="button" accessibilityLabel={t('train.removeExercise')} hitSlop={6}
+                  style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                  <Ionicons name="ellipsis-horizontal" size={20} color={RECEIPT.ink} />
+                </Pressable>
               </View>
               {todayPr ? (
-                <Sticker style={{ position: 'absolute', top: -14, right: 12 }} rotate={5}>
-                  <Ionicons name="trophy" size={12} color={c.onAccent} />
-                  <Text style={{ fontFamily: FONTS.mono, fontWeight: '700', fontSize: 12, color: c.onAccent }}>
-                    {todayPr.weight > 0 ? t('train.prToast', { w: fmtWeightUnit(todayPr.weight, unit), r: String(todayPr.reps) }) : t('train.prToastReps', { r: String(todayPr.reps) })}
-                  </Text>
-                </Sticker>
+                <Stamp
+                  label={todayPr.weight > 0 ? t('train.prToast', { w: fmtWeightUnit(todayPr.weight, unit), r: String(todayPr.reps) }) : t('train.prToastReps', { r: String(todayPr.reps) })}
+                  rotate={-6}
+                  style={{ alignSelf: 'flex-end', marginTop: 10, backgroundColor: RECEIPT.paper }}
+                />
               ) : null}
 
+              <ReceiptRule />
+
               {/* Sets */}
-              <View style={{ marginTop: 16 }}>
+              <View>
                 <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, paddingBottom: 6, gap: 8 }}>
-                  <Text style={[colHead(c), { width: 28 }]}>{t('train.colSet')}</Text>
-                  <Text style={[colHead(c), { flex: 1.2 }]}>{t('train.colLast')}</Text>
-                  <Text style={[colHead(c), { flex: 1, textAlign: 'center' }]}>{bodyweight ? `+${unit.toUpperCase()}` : unit.toUpperCase()}</Text>
-                  <Text style={[colHead(c), { flex: 1, textAlign: 'center' }]}>{t('train.colReps')}</Text>
+                  <Text style={[colHead, { width: 28 }]}>{t('train.colSet')}</Text>
+                  <Text style={[colHead, { flex: 1.2 }]}>{t('train.colLast')}</Text>
+                  <Text style={[colHead, { flex: 1, textAlign: 'center' }]}>{bodyweight ? `+${unit.toUpperCase()}` : unit.toUpperCase()}</Text>
+                  <Text style={[colHead, { flex: 1, textAlign: 'center' }]}>{t('train.colReps')}</Text>
                   <View style={{ width: 40 }} />
                 </View>
                 {ex.sets.map((s, si) => {
@@ -605,8 +607,8 @@ export default function WorkoutSessionScreen() {
                     <View
                       key={si}
                       style={{
-                        flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 6, paddingVertical: 6, borderRadius: 12, marginBottom: 4,
-                        backgroundColor: s.done ? c.accent : 'transparent',
+                        flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 6, paddingVertical: 6,
+                        borderTopWidth: si === 0 ? 0 : 1, borderTopColor: RECEIPT.faint,
                       }}
                     >
                       <PressScale
@@ -614,9 +616,13 @@ export default function WorkoutSessionScreen() {
                         accessibilityLabel={t('train.removeSetA11y', { n: String(si + 1) })}
                         style={{ width: 28, alignItems: 'center' }}
                       >
-                        <Text style={{ fontFamily: FONTS.mono, fontWeight: '700', fontSize: 15, color: s.done ? c.onAccent : c.textPrimary }}>{si + 1}</Text>
+                        {s.done ? (
+                          <Marker style={{ fontFamily: FONTS.mono, fontWeight: '700', fontSize: 15, color: RECEIPT.ink }}>{si + 1}</Marker>
+                        ) : (
+                          <Text style={{ fontFamily: FONTS.mono, fontWeight: '700', fontSize: 15, color: RECEIPT.ink }}>{si + 1}</Text>
+                        )}
                       </PressScale>
-                      <Text numberOfLines={1} style={{ flex: 1.2, fontFamily: FONTS.mono, fontSize: 13, color: s.done ? c.onAccent : c.textSecondary }}>
+                      <Text numberOfLines={1} style={{ flex: 1.2, fontFamily: FONTS.mono, fontSize: 13, color: RECEIPT.muted }}>
                         {prev ? (prev.weight > 0 ? `${fmtWeight(prev.weight, unit)}×${prev.reps}` : `${prev.reps}`) : '—'}
                       </Text>
                       <NumberBox
@@ -641,12 +647,13 @@ export default function WorkoutSessionScreen() {
                         accessibilityState={{ checked: s.done }}
                         accessibilityLabel={t('train.doneA11y', { n: String(si + 1) })}
                         style={{
-                          width: 40, height: 40, borderRadius: 12, borderWidth: 2,
-                          borderColor: s.done ? c.ink : c.borderPrimary, backgroundColor: s.done ? c.ink : 'transparent',
+                          // Punched when done: a solid ink hole with a yellow tick.
+                          width: 40, height: 40, borderRadius: 20, borderWidth: 2,
+                          borderColor: RECEIPT.ink, borderStyle: s.done ? 'solid' : 'dashed', backgroundColor: s.done ? RECEIPT.ink : 'transparent',
                           alignItems: 'center', justifyContent: 'center',
                         }}
                       >
-                        <Ionicons name="checkmark" size={22} color={s.done ? c.accent : c.textTertiary} />
+                        <Ionicons name="checkmark" size={22} color={s.done ? RECEIPT.marker : RECEIPT.faint} />
                       </PressScale>
                     </View>
                   );
@@ -654,12 +661,12 @@ export default function WorkoutSessionScreen() {
                 <PressScale
                   onPress={() => addSet(ei)}
                   accessibilityRole="button"
-                  style={{ marginTop: 6, height: 44, borderRadius: 12, borderWidth: 2, borderStyle: 'dashed', borderColor: c.borderSecondary, alignItems: 'center', justifyContent: 'center' }}
+                  style={{ marginTop: 6, height: 44, borderRadius: 4, borderWidth: 1.5, borderStyle: 'dashed', borderColor: RECEIPT.ink, alignItems: 'center', justifyContent: 'center' }}
                 >
-                  <Text style={{ fontWeight: '700', fontSize: 14, color: c.textPrimary }}>{t('train.addSet')}</Text>
+                  <Text style={{ fontFamily: FONTS.mono, fontWeight: '700', fontSize: 14, color: RECEIPT.ink }}>{t('train.addSet')}</Text>
                 </PressScale>
               </View>
-            </Card>
+            </ReceiptPaper>
 
             {/* Rest timer */}
             {restLeft !== null && restLeft > 0 ? (
@@ -724,7 +731,7 @@ export default function WorkoutSessionScreen() {
   );
 }
 
-const colHead = (c: ReturnType<typeof useTheme>) => ({ fontFamily: FONTS.mono, fontSize: 11, letterSpacing: 0.5, color: c.textSecondary }) as const;
+const colHead = { fontFamily: FONTS.mono, fontSize: 11, letterSpacing: 0.5, color: RECEIPT.muted } as const;
 
 function NumberBox({ value, placeholder, onChange, decimal, done, accessibilityLabel }: {
   value: string;
@@ -734,20 +741,19 @@ function NumberBox({ value, placeholder, onChange, decimal, done, accessibilityL
   done?: boolean;
   accessibilityLabel: string;
 }) {
-  const c = useTheme();
   return (
     <TextInput
       value={value}
       onChangeText={(v) => onChange(v.replace(decimal ? /[^0-9.,]/g : /[^0-9]/g, '').slice(0, 6))}
       placeholder={placeholder}
-      placeholderTextColor={done ? c.onAccent : c.textTertiary}
+      placeholderTextColor={RECEIPT.faint}
       keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
       selectTextOnFocus
       accessibilityLabel={accessibilityLabel}
       style={{
-        flex: 1, height: 40, borderRadius: 10, borderWidth: done ? 0 : 1.5, borderColor: c.borderSecondary,
-        backgroundColor: done ? 'transparent' : c.cardBackgroundSecondary, textAlign: 'center',
-        fontFamily: FONTS.mono, fontSize: 16, fontWeight: '700', color: done ? c.onAccent : c.textPrimary, paddingVertical: 0,
+        flex: 1, height: 40, borderRadius: 4, borderWidth: done ? 0 : 1, borderColor: RECEIPT.faint,
+        backgroundColor: done ? 'transparent' : '#FFFFFF', textAlign: 'center',
+        fontFamily: FONTS.mono, fontSize: 16, fontWeight: '700', color: RECEIPT.ink, paddingVertical: 0,
       }}
     />
   );

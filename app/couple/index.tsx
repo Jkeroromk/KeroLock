@@ -249,7 +249,7 @@ export default function CoupleScreen() {
           </PressScale>
         </View>
         {couple!.streak > 0 ? (
-          <Sticker rotate={3}><Text style={{ fontFamily: FONTS.mono, fontWeight: '700', fontSize: 11, color: c.onAccent }}>{t('couple.streak', { n: String(couple!.streak) })}</Text></Sticker>
+          <Sticker><Text style={{ fontFamily: FONTS.mono, fontWeight: '700', fontSize: 11, color: c.onAccent }}>{t('couple.streak', { n: String(couple!.streak) })}</Text></Sticker>
         ) : null}
       </View>
     </View>

@@ -91,7 +91,7 @@ export default function PaywallModal({
           <ScrollView showsVerticalScrollIndicator={false}>
             <View style={{
               width: 72, height: 72, borderRadius: 22, backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.ink,
-              alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }],
+              alignItems: 'center', justifyContent: 'center'
             }}>
               <Ionicons name="star" size={32} color={colors.onAccent} />
             </View>

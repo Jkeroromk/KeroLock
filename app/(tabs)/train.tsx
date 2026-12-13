@@ -8,6 +8,7 @@ import Skeleton from '@/components/ui/Skeleton';
 import TabFocusFade from '@/components/ui/TabFocusFade';
 import { Appear, Button, Card, HardShadow, Label, PressScale, ScreenHeader, Sticker } from '@/components/ui/bxc';
 import { useTheme } from '@/hooks/useTheme';
+import { ReceiptPaper, ReceiptRule, ReceiptHeading, RECEIPT } from '@/components/ui/receipt';
 import { useTranslation } from '@/i18n';
 import { FONTS } from '@/constants/fonts';
 import { useStore, localDateKey } from '@/store/useStore';
@@ -169,7 +170,6 @@ export default function TrainScreen() {
             style={{
               flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: 12, gap: 4,
               borderWidth: 2, borderColor: isToday || done ? c.ink : c.borderSecondary, backgroundColor: bg,
-              transform: isToday ? [{ rotate: '-4deg' }] : undefined,
             }}
           >
             <Text style={{ fontFamily: FONTS.mono, fontSize: 12, color: isToday || done ? fg : c.textSecondary }}>{t(`train.wd.d${wd}`)}</Text>
@@ -291,7 +291,7 @@ export default function TrainScreen() {
             accessibilityRole="button"
             style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, backgroundColor: c.surfaceInverse, marginBottom: 14 }}
           >
-            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }}>
+            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name="sparkles" size={19} color={c.onAccent} />
             </View>
             <View style={{ flex: 1 }}>
@@ -304,19 +304,23 @@ export default function TrainScreen() {
         <AiInsightsCard />
       </Appear>
 
-      {/* Recent */}
+      {/* Recent: a training log printed as a receipt */}
       <Appear index={5}>
-        <Label style={{ marginBottom: 8 }}>{t('train.recent')}</Label>
         {sessions.length === 0 ? (
-          <Text style={{ fontSize: 14, color: c.textSecondary }}>{t('train.noSessions')}</Text>
+          <>
+            <Label style={{ marginBottom: 8 }}>{t('train.recent')}</Label>
+            <Text style={{ fontSize: 14, color: c.textSecondary }}>{t('train.noSessions')}</Text>
+          </>
         ) : (
-          <View style={{ gap: 8 }}>
-            {sessions.slice(0, 6).map((s) => {
+          <ReceiptPaper padding={16} style={{ marginBottom: 14 }}>
+            <ReceiptHeading>{t('train.recent')}</ReceiptHeading>
+            {sessions.slice(0, 6).map((s, i) => {
               const [y, m, d] = s.dayKey.split('-').map(Number);
               const date = new Date(y, m - 1, d, 12);
               return (
+                <View key={s.id}>
+                {i > 0 ? <ReceiptRule color={RECEIPT.faint} style={{ marginVertical: 2 }} /> : null}
                 <ReanimatedSwipeable
-                  key={s.id}
                   friction={2}
                   rightThreshold={40}
                   overshootRight={false}
@@ -324,31 +328,33 @@ export default function TrainScreen() {
                 >
                 <PressScale
                   onLongPress={() => confirmDelete(s)}
+                  scaleTo={0.98}
                   accessibilityRole="button"
                   accessibilityHint={t('train.deleteSessionTitle')}
-                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, borderWidth: 2, borderColor: c.borderSecondary, backgroundColor: c.cardBackground }}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, backgroundColor: RECEIPT.paper }}
                 >
-                  <View style={{ width: 46, alignItems: 'center' }}>
-                    <Text style={{ fontFamily: FONTS.mono, fontSize: 11, color: c.textSecondary }}>{t(`train.wdl.d${date.getDay()}`)}</Text>
-                    <Text style={{ fontWeight: '800', fontSize: 18, color: c.textPrimary }}>{`${m}/${d}`}</Text>
+                  <View style={{ width: 46 }}>
+                    <Text style={{ fontFamily: FONTS.mono, fontWeight: '700', fontSize: 14, color: RECEIPT.ink }}>{`${m}/${d}`}</Text>
+                    <Text style={{ fontFamily: FONTS.mono, fontSize: 11, color: RECEIPT.muted }}>{t(`train.wdl.d${date.getDay()}`)}</Text>
                   </View>
                   <View style={{ flex: 1 }}>
-                    <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '700', color: c.textPrimary }}>{s.title ?? t('train.freeTitle')}</Text>
-                    <Text numberOfLines={1} style={{ fontFamily: FONTS.mono, fontSize: 12, color: c.textSecondary, marginTop: 2 }}>
+                    <Text numberOfLines={1} style={{ fontSize: 15, fontWeight: '700', color: RECEIPT.ink }}>{s.title ?? t('train.freeTitle')}</Text>
+                    <Text numberOfLines={1} style={{ fontFamily: FONTS.mono, fontSize: 11, color: RECEIPT.muted, marginTop: 2 }}>
                       {t('train.setsN', { n: String(s.setCount) })} · {Math.round(kgTo(s.volume, unit)).toLocaleString()} {unit} · {t('train.minutesN', { n: String(Math.max(1, Math.round(s.durationSec / 60))) })}
                     </Text>
                   </View>
                   {s.prCount > 0 ? (
-                    <Sticker rotate={-6}>
-                      <Ionicons name="trophy" size={12} color={c.onAccent} />
-                      <Text style={{ fontFamily: FONTS.mono, fontWeight: '700', fontSize: 12, color: c.onAccent }}>{s.prCount}</Text>
-                    </Sticker>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, borderWidth: 1.5, borderColor: RECEIPT.ink, paddingHorizontal: 6, paddingVertical: 2 }}>
+                      <Ionicons name="trophy" size={11} color={RECEIPT.ink} />
+                      <Text style={{ fontFamily: FONTS.mono, fontWeight: '700', fontSize: 12, color: RECEIPT.ink }}>PR {s.prCount}</Text>
+                    </View>
                   ) : null}
                 </PressScale>
                 </ReanimatedSwipeable>
+                </View>
               );
             })}
-          </View>
+          </ReceiptPaper>
         )}
       </Appear>
     </>

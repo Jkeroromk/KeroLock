@@ -179,3 +179,25 @@ export function Stamp({ label, color = RECEIPT.ink, rotate = -12, style }: {
     </Animated.View>
   );
 }
+
+/** Dotted leader between a menu item and its price. */
+export function Leader({ color = RECEIPT.muted, style }: { color?: string; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[{ flex: 1, height: 4, marginHorizontal: 6, alignSelf: 'flex-end', marginBottom: 6 }, style]} pointerEvents="none">
+      <Svg width="100%" height={4}>
+        <Line x1="2" y1="2" x2="100%" y2="2" stroke={color} strokeWidth={2} strokeDasharray="0.1 5" strokeLinecap="round" />
+      </Svg>
+    </View>
+  );
+}
+
+/** Centered section heading between rules: "—— 最近吃过 ——". */
+export function ReceiptHeading({ children, style }: { children: string; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, marginVertical: 8 }, style]}>
+      <View style={{ flex: 1, height: 1.5, backgroundColor: RECEIPT.ink }} />
+      <Text style={{ fontFamily: FONTS.mono, fontSize: 12, letterSpacing: 2, color: RECEIPT.ink }}>{children}</Text>
+      <View style={{ flex: 1, height: 1.5, backgroundColor: RECEIPT.ink }} />
+    </View>
+  );
+}

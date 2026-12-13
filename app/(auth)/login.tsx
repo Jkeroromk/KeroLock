@@ -415,7 +415,7 @@ export default function LoginScreen() {
     <View style={{ gap: 12 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text accessibilityRole="header" style={{ fontSize: 30, fontWeight: '800', letterSpacing: -1, color: colors.textPrimary }}>{t('auth.createAccount' as any)}</Text>
-        <View style={{ transform: [{ rotate: '4deg' }], backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.ink, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 }}>
+        <View style={{ backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.ink, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 }}>
           <Text style={{ fontFamily: FONTS.mono, fontSize: 10, fontWeight: '600', letterSpacing: 0.6, textTransform: 'uppercase', color: colors.onAccent }}>{t('auth.freeToStart' as any)}</Text>
         </View>
       </View>
