@@ -6,7 +6,8 @@ import { isBlockedEitherWay } from '@/lib/blocks';
 import { pushName, pushText } from '@/lib/sanitize';
 
 // POST /api/social/challenges/[id]/join
-export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(request: NextRequest, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const auth = await authenticateRequest();
   if (auth instanceof NextResponse) return auth;
   const { userId } = auth;

@@ -4,7 +4,8 @@ import { authenticateRequest } from '@/lib/auth';
 import { getBlockedUserIds } from '@/lib/blocks';
 
 // GET /api/social/challenges/[id] — get single challenge with all participants
-export async function GET(request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(request: NextRequest, { params: paramsPromise }: { params: Promise<{ id: string }> }) {
+  const params = await paramsPromise;
   const auth = await authenticateRequest();
   if (auth instanceof NextResponse) return auth;
   const { userId } = auth;
