@@ -28,5 +28,8 @@
     "@types/react-dom": "^18.2.18",
     "prisma": "^5.7.1",
     "typescript": "^5.3.3"
+  },
+  "overrides": {
+    "postcss": "^8.5.23"
   }
 }
