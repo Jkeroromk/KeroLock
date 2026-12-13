@@ -1,0 +1,2 @@
+Timestamp               Ty Process[PID:TID]
+2026-12-13 19:45:07.624 Df Lock[13983:461f0] [dev.expo.modules:expo-updates] 🟡 {"code":"InitializationError","message":"The expo-updates system is explicitly disabled. To enable it, set the enabled setting to true.","level":"warn","timestamp":1797191107000}
