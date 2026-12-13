@@ -1,0 +1,22 @@
+{"videos":[
+{"id":"V1","langs":["en","zh"],"scenes":[
+ {"scene":"today","ms":4000,"caption":{"en":"Don't wait for\n*January 1st*","zh":"别等\n*元旦*了"}},
+ {"scene":"log","ms":3500,"caption":{"en":"Log one meal *today*","zh":"今天*先记一餐*"}},
+ {"scene":"buddy","ms":3500,"caption":{"en":"Day 1 can be *a Monday*","zh":"第一天 *就是今天*"}}]},
+{"id":"V2","langs":["en","zh"],"scenes":[
+ {"scene":"log","ms":4000,"caption":{"en":"Snack with a barcode?\n*Scan it.*","zh":"包装零食？\n*扫条码*"}},
+ {"scene":"log","ms":3500,"caption":{"en":"Homemade? *Type it in.*","zh":"自己做的？*打字描述*"}},
+ {"scene":"today","ms":3500,"caption":{"en":"Either way: *on the dial*","zh":"都会*算进表盘*"}}]},
+{"id":"V3","langs":["en","zh"],"scenes":[
+ {"scene":"train","ms":4500,"caption":{"en":"I stopped writing\ndown my *sets*","zh":"我不再\n手写*组数*了"}},
+ {"scene":"train","ms":3500,"caption":{"en":"Tap done. *Next set.*","zh":"点完成 *下一组*"}},
+ {"scene":"today","ms":3000,"caption":{"en":"The whole workout, *saved*","zh":"整次训练 *都记下了*"}}]},
+{"id":"V4","langs":["en","zh"],"scenes":[
+ {"scene":"couple","ms":4500,"caption":{"en":"Our fitness app knows\n*our anniversary*","zh":"我们的健身App\n记得*纪念日*"}},
+ {"scene":"couple","ms":3500,"caption":{"en":"Both show up = *new furniture*","zh":"两人都打卡\n小屋*添家具*"}},
+ {"scene":"buddy","ms":3000,"caption":{"en":"Best gift: *showing up*","zh":"最好的礼物：*坚持*"}}]},
+{"id":"V5","langs":["en","zh"],"scenes":[
+ {"scene":"today","ms":3500,"caption":{"en":"New Year plan:\n*perfect diet*","zh":"新年计划：\n*完美饮食*"}},
+ {"scene":"log","ms":3500,"caption":{"en":"Reality: *logged the cookie*","zh":"现实：*记了块饼干*"}},
+ {"scene":"buddy","ms":3500,"caption":{"en":"Still counts. *He grew.*","zh":"也算数 *它还长了*"}}]}
+]}
