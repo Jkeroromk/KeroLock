@@ -66,7 +66,7 @@ export default function OtpVerificationScreen({ email, isLoading, onVerify, onRe
               <View style={{
                 width: 72, height: 72, borderRadius: 22, backgroundColor: colors.accent,
                 borderWidth: 2, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center',
-                marginBottom: 18, transform: [{ rotate: '-4deg' }],
+                marginBottom: 18
               }}>
                 <Ionicons name="mail-outline" size={32} color={colors.onAccent} />
               </View>

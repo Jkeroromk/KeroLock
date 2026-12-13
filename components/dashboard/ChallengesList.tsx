@@ -26,7 +26,7 @@ export default function ChallengesList({ challenges }: ChallengesListProps) {
   if (challenges.length === 0) {
     return (
       <View style={{ borderRadius: RADIUS.card, borderWidth: STROKE.card, borderColor: c.borderPrimary, backgroundColor: c.cardBackground, padding: 24, alignItems: 'center', marginBottom: 14 }}>
-        <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: c.accent, borderWidth: 2, borderColor: c.ink, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }}>
+        <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: c.accent, borderWidth: 2, borderColor: c.ink, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="flag-outline" size={30} color={c.onAccent} />
         </View>
         <Text style={{ fontSize: 20, fontWeight: '800', color: c.textPrimary, marginTop: 16, textAlign: 'center' }}>{t('challenge.noChallenges' as any)}</Text>

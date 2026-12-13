@@ -15,7 +15,7 @@ export default function ConnectHealthCard({ onConnect, connecting }: { onConnect
   return (
     <Card padding={16} style={{ marginBottom: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-        <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: c.accent, borderWidth: 2, borderColor: c.ink, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }}>
+        <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: c.accent, borderWidth: 2, borderColor: c.ink, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="heart" size={20} color={c.onAccent} />
         </View>
         <View style={{ flex: 1 }}>

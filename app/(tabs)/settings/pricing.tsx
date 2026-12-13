@@ -151,7 +151,7 @@ function PlanCard({ variant, title, icon, badge, price, subPrice, features, chil
         {badge ? (
           variant === 'default'
             ? <Label>{badge}</Label>
-            : <Sticker rotate={3}>{badge}</Sticker>
+            : <Sticker>{badge}</Sticker>
         ) : null}
       </View>
       {price ? <Text style={{ fontSize: 34, fontWeight: '800', letterSpacing: -1.4, color: fg, marginTop: 10 }}>{price}</Text> : null}

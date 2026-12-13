@@ -205,7 +205,7 @@ function PlanOption({ selected, onPress, title, price, wasPrice, sub, badges = [
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
           <Text style={{ fontSize: 17, fontWeight: '800', color: selected ? c.onAccent : c.textPrimary }}>{title}</Text>
           {badges.filter(Boolean).map((b) => (
-            <Sticker key={b!} rotate={0} background={selected ? c.ink : c.accent} color={selected ? c.accent : c.onAccent} style={{ paddingHorizontal: 7, paddingVertical: 3 }}>{b}</Sticker>
+            <Sticker key={b!} background={selected ? c.ink : c.accent} color={selected ? c.accent : c.onAccent} style={{ paddingHorizontal: 7, paddingVertical: 3 }}>{b}</Sticker>
           ))}
         </View>
         <Text style={{ fontSize: 14, marginTop: 2, color: selected ? c.onAccent : c.textSecondary }}>

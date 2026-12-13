@@ -43,7 +43,7 @@ export default function FeatureGate({ feature, children, fallback }: FeatureGate
       <View style={{
         width: 52, height: 52, borderRadius: 16,
         backgroundColor: colors.accent, borderWidth: 2, borderColor: colors.ink,
-        alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }],
+        alignItems: 'center', justifyContent: 'center'
       }}>
         <Ionicons name="lock-closed" size={22} color={colors.onAccent} />
       </View>

@@ -224,7 +224,7 @@ export default function CameraScreen() {
             <ActivityIndicator color={YELLOW} />
           ) : (
             <>
-              <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }}>
+              <View style={{ width: 64, height: 64, borderRadius: 20, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' }}>
                 <Ionicons name="camera-outline" size={30} color={INK} />
               </View>
               <Text style={{ fontSize: 20, fontWeight: '800', color: PAPER, textAlign: 'center' }}>{t('log.cameraPermissionTitle' as any)}</Text>
@@ -443,7 +443,7 @@ export default function CameraScreen() {
     const proteinLeft = Math.round(proteinTarget - todayProtein);
     const dayCard = (
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, backgroundColor: FINDER, borderWidth: 2, borderColor: LINE }}>
-        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }}>
+        <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: YELLOW, alignItems: 'center', justifyContent: 'center' }}>
           <Ionicons name="restaurant-outline" size={20} color={INK} />
         </View>
         <View style={{ flex: 1, gap: 2 }}>

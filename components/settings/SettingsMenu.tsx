@@ -135,7 +135,7 @@ export default function SettingsMenu() {
                       minHeight: 96, borderRadius: 20, borderWidth: 2, padding: 12, justifyContent: 'space-between',
                       borderColor: on ? colors.ink : colors.borderPrimary,
                       backgroundColor: on ? colors.accent : colors.cardBackground,
-                      shadowColor: colors.ink, shadowOpacity: on ? 1 : 0, shadowRadius: 0, shadowOffset: { width: 3, height: 3 },
+                      shadowColor: colors.ink, shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 3, height: 3 },
                     }}
                   >
                     <Ionicons name={g.icon as any} size={24} color={on ? colors.onAccent : colors.textPrimary} />

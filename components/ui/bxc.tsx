@@ -16,7 +16,8 @@ import { FONTS } from '@/constants/fonts';
 import { useTheme } from '@/hooks/useTheme';
 import { hasCJK } from '@/lib/cjk';
 
-export const RADIUS = { card: 22, hero: 24, control: 13, cell: 6 } as const;
+// Squarer, receipt-like corners (was 22 / 24 / 13).
+export const RADIUS = { card: 12, hero: 12, control: 8, cell: 4 } as const;
 export const STROKE = { card: 2, control: 2, bar: 1.5 } as const;
 export const SHADOW_OFFSET = 5;
 
@@ -82,15 +83,10 @@ export function HardShadow({ children, color, radius, offset = SHADOW_OFFSET, st
   offset?: number;
   style?: StyleProp<ViewStyle>;
 }) {
-  return (
-    <View style={[{ marginRight: offset, marginBottom: offset }, style]}>
-      <View
-        pointerEvents="none"
-        style={{ position: 'absolute', top: offset, left: offset, right: -offset, bottom: -offset, borderRadius: radius, backgroundColor: color }}
-      />
-      {children}
-    </View>
-  );
+  // Retired with the receipt redesign: hard offset shadows read as a generic
+  // template. Kept as a pass-through so existing call sites still compile.
+  void color; void radius; void offset;
+  return <View style={style}>{children}</View>;
 }
 
 // ── Card ───────────────────────────────────────────────────────────────────
@@ -110,27 +106,24 @@ export function Card({ children, variant = 'default', style, padding = 16 }: {
       </View>
     );
   }
-  const body = (
+  // Quiet hairline cards; the hero card gets a firmer ink line instead of the
+  // old hard offset shadow (the receipt carries the personality now).
+  const isLight = c.backgroundPrimary !== c.ink;
+  return (
     <View
       style={[
         {
           backgroundColor: c.cardBackground,
           borderRadius: variant === 'hero' ? RADIUS.hero : RADIUS.card,
-          borderWidth: STROKE.card,
-          borderColor: variant === 'hero' ? c.borderStrong : c.borderPrimary,
+          borderWidth: variant === 'hero' ? 1.5 : 1,
+          borderColor: variant === 'hero' ? c.borderStrong : isLight ? c.borderSecondary : c.borderPrimary,
           padding,
         },
-        variant === 'hero' ? null : style,
+        style,
       ]}
     >
       {children}
     </View>
-  );
-  if (variant !== 'hero') return body;
-  return (
-    <HardShadow color={c.cardShadow} radius={RADIUS.hero} style={style}>
-      {body}
-    </HardShadow>
   );
 }
 
@@ -246,7 +239,7 @@ export function Chip({ label, selected, onPress, style, ...rest }: {
 
 // ── Sticker ────────────────────────────────────────────────────────────────
 /** A small tilted tag, e.g. the streak badge. */
-export function Sticker({ children, background, color, rotate = -4, style }: {
+export function Sticker({ children, background, color, rotate = 0, style }: {
   children: ReactNode;
   background?: string;
   color?: string;
@@ -257,7 +250,7 @@ export function Sticker({ children, background, color, rotate = -4, style }: {
   return (
     <View style={[{
       flexDirection: 'row', alignItems: 'center', gap: 6,
-      paddingHorizontal: 11, paddingVertical: 7, borderRadius: 10,
+      paddingHorizontal: 9, paddingVertical: 5, borderRadius: 4,
       backgroundColor: background ?? c.accent,
       transform: [{ rotate: `${rotate}deg` }],
     }, style]}>
@@ -304,7 +297,7 @@ export function Button({ label, onPress, variant = 'primary', icon, loading, dis
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       style={[{
-        minHeight: 52, borderRadius: 14, borderWidth: STROKE.control, borderColor: palette.border,
+        minHeight: 52, borderRadius: RADIUS.control, borderWidth: STROKE.control, borderColor: palette.border,
         backgroundColor: palette.bg, paddingHorizontal: 16,
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
         opacity: disabled && !loading ? 0.45 : 1,

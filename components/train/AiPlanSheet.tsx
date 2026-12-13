@@ -193,7 +193,7 @@ export default function AiPlanSheet({ visible, onClose }: { visible: boolean; on
                 return (
                   <Card key={wd} padding={14}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-                      <Sticker rotate={-4}>{t(`train.wdl.d${wd}`)}</Sticker>
+                      <Sticker>{t(`train.wdl.d${wd}`)}</Sticker>
                       <Text numberOfLines={1} style={{ flex: 1, fontSize: 17, fontWeight: '800', color: c.textPrimary }}>{dayTitle(d, wd, t)}</Text>
                     </View>
                     {d.exercises.map((e) => (

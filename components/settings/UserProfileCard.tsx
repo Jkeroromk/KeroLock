@@ -42,7 +42,7 @@ export default function UserProfileCard({ user, onEdit }: UserProfileCardProps) 
   return (
     <Card variant="hero" padding={16} style={{ marginBottom: 16 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <PressScale onPress={onEdit} accessibilityRole="button" accessibilityLabel={t('settings.editProfile' as any)} style={{ transform: [{ rotate: '-3deg' }] }}>
+        <PressScale onPress={onEdit} accessibilityRole="button" accessibilityLabel={t('settings.editProfile' as any)}>
           <UserAvatar
             image={user?.avatarImage}
             name={user?.name || user?.username}

@@ -47,7 +47,7 @@ function ErrorFallback({ message, detail, onRetry }: { message?: string; detail?
     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: c.backgroundPrimary }}>
       <View style={{
         width: 64, height: 64, borderRadius: 20, backgroundColor: c.accent, borderWidth: 2, borderColor: c.ink,
-        alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }],
+        alignItems: 'center', justifyContent: 'center'
       }}>
         <Ionicons name="warning-outline" size={30} color={c.onAccent} />
       </View>

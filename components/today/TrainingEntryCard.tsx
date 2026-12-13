@@ -51,7 +51,7 @@ export default function TrainingEntryCard() {
       accessibilityRole="button"
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, backgroundColor: c.surfaceInverse, marginBottom: 14 }}
     >
-      <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-4deg' }] }}>
+      <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
         <Ionicons name={done && !active ? 'checkmark' : 'barbell'} size={22} color={c.onAccent} />
       </View>
       <View style={{ flex: 1 }}>

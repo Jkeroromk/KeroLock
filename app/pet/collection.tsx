@@ -123,7 +123,7 @@ export default function PetCollectionScreen() {
                   width: '48%', flexGrow: 1, borderWidth: 2, borderColor: c.borderPrimary, borderRadius: 20,
                   backgroundColor: c.cardBackground, paddingTop: 10, paddingBottom: 12, paddingHorizontal: 10, alignItems: 'center', gap: 4,
                 }}>
-                  <Sticker background={c.ink} color={c.accent} rotate={-5} style={{ position: 'absolute', top: 8, left: 8, paddingHorizontal: 7, paddingVertical: 3, zIndex: 1 }}>
+                  <Sticker background={c.ink} color={c.accent} style={{ position: 'absolute', top: 8, left: 8, paddingHorizontal: 7, paddingVertical: 3, zIndex: 1 }}>
                     {fmtDate(it.graduatedAt)}
                   </Sticker>
                   <PetSprite source={buddyImage(it.kind, 3)} size={104} onPress={() => {}} accessibilityLabel={it.name} />
