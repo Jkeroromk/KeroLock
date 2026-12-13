@@ -72,6 +72,8 @@ export default function CoupleRoom(props: CoupleRoomProps) {
   // The scene is built once; props are pushed into it below.
   const world = useMemo(() => new World({ me: me.gender, partner: partner.gender, petKind: pet.kind, petStage: pet.stage }), []);
   const orbit = useMemo(() => new Orbit(), []);
+  // the first frames push in from further out (skipped with Reduce Motion)
+  useEffect(() => { orbit.intro(reduced); }, [orbit]);
   const link = useRef<Link>({ camera: null, w: 1, h: 1 }).current;
   const overlay = useSharedValue<number[]>(new Array(SLOT_COUNT * STRIDE).fill(0));
   useEffect(() => () => world.dispose(), [world]);
@@ -166,7 +168,12 @@ export default function CoupleRoom(props: CoupleRoomProps) {
     onDeactivate: (e) => {
       if (e.canceled || !link.camera) return;
       const hit = world.tap(e.x, e.y, link.w, link.h, link.camera);
-      if (hit) onHit(hit);
+      if (hit) {
+        // fly over to it (closer for the small things), like the room on jkeroro.com
+        const near = hit.kind === 'pet' || hit.kind === 'bottles' || hit.kind === 'frame' || hit.kind === 'lamp';
+        if (!reduced) orbit.focus(world.focusPoint, near ? 9 : 12);
+        onHit(hit);
+      } else orbit.unfocus();
     },
   });
   const gesture = useSimultaneousGestures(pan, pinch, tap);

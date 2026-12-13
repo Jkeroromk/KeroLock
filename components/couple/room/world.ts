@@ -787,6 +787,10 @@ export class World {
     ta.idleUntil = this.t + 6;
   }
 
+  /** The middle of the last thing tapped, for the camera to fly to (null: empty floor). */
+  readonly focusPoint = new THREE.Vector3();
+  private readonly focusBox = new THREE.Box3();
+
   /** What's under view point (x, y) (view pixels), with the room's own reaction. */
   tap(x: number, y: number, w: number, h: number, camera: THREE.Camera): TapHit | null {
     this.ndc.set((x / w) * 2 - 1, -(y / h) * 2 + 1);
@@ -796,10 +800,11 @@ export class World {
       this.pet.hop = 1;
       this.pet.love();
       this.burst(this.pet.position.x, 1, this.pet.position.z, this.tex.heart, 5);
+      this.focusPoint.set(this.pet.position.x, 0.6, this.pet.position.z);
       return { kind: 'pet' };
     }
-    if (hit(this.me.root)) { this.me.wave = 1.6; return { kind: 'person', who: 'me' }; }
-    if (hit(this.partner.root)) { this.partner.wave = 1.6; return { kind: 'person', who: 'partner' }; }
+    if (hit(this.me.root)) { this.me.wave = 1.6; this.focusOn(this.me.root); return { kind: 'person', who: 'me' }; }
+    if (hit(this.partner.root)) { this.partner.wave = 1.6; this.focusOn(this.partner.root); return { kind: 'person', who: 'partner' }; }
 
     let best: Tappable | null = null, bestD = Infinity;
     for (const tp of this.tappables) {
@@ -809,6 +814,7 @@ export class World {
       if (hits.length && hits[0].distance < bestD) { best = tp; bestD = hits[0].distance; }
     }
     if (!best) return null;
+    this.focusOn(best.obj);
     this.pops.push({ o: best.obj, t: 0, x: best.obj.scale.x, y: best.obj.scale.y, z: best.obj.scale.z });
     const a = this.anchorsOf.get(best.obj);
     if (a) this.objectAnchor.copy(a);
@@ -819,6 +825,10 @@ export class World {
       default: break;
     }
     return best.hit;
+  }
+
+  private focusOn(o: THREE.Object3D) {
+    this.focusBox.setFromObject(o).getCenter(this.focusPoint);
   }
 
   // ── per frame ──

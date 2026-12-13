@@ -6,9 +6,18 @@ import * as THREE from 'three';
  * up/down clamped so you never look under the floor or straight down), two
  * fingers pinch to zoom (clamped), and a flick keeps turning a little.
  * The camera eases towards where the finger puts it every frame (damping).
+ *
+ * Like the room on jkeroro.com, tapping a thing flies the camera over to it
+ * (focus) and tapping empty floor flies back (home); opening the room starts
+ * with a short push-in from further out (intro).
  */
 export class Orbit {
+  /** Where the camera looks now (eased towards `goal`). */
   readonly target = new THREE.Vector3(0, 0.9, 0);
+  private readonly home = new THREE.Vector3(0, 0.9, 0);
+  private readonly goal = new THREE.Vector3(0, 0.9, 0);
+  private homeRadius = 21.5;
+  focused = false;
   // where the finger wants the camera …
   theta = Math.PI / 4;
   phi = 1.073;
@@ -32,6 +41,31 @@ export class Orbit {
   /** Radians per point dragged (OrbitControls: 2π·rotateSpeed / view height). */
   private perPoint = 0.0055;
 
+  /** Start further out and a little round, so the first frames push in to the room. */
+  intro(reduced: boolean) {
+    if (reduced) return;
+    this.cRadius = Orbit.R_MAX + 9;
+    this.cTheta = this.theta - 0.5;
+    this.cPhi = Math.max(Orbit.PHI_MIN, this.phi - 0.25);
+  }
+
+  /** Fly over to a point in the room and look at it from `radius` away. */
+  focus(point: THREE.Vector3, radius = 11) {
+    if (!this.focused) this.homeRadius = this.radius;
+    this.focused = true;
+    this.goal.copy(point);
+    this.radius = clamp(radius, Orbit.R_MIN, Orbit.R_MAX);
+    this.vTheta = this.vPhi = 0;
+  }
+
+  /** Back to the whole room. */
+  unfocus() {
+    if (!this.focused) return;
+    this.focused = false;
+    this.goal.copy(this.home);
+    this.radius = this.homeRadius;
+  }
+
   setViewHeight(h: number) { this.perPoint = (2 * Math.PI * 0.7) / Math.max(200, h); }
 
   dragStart() { this.dragging = true; this.vTheta = this.vPhi = 0; }
@@ -52,7 +86,11 @@ export class Orbit {
   }
 
   pinchStart() { this.pinching = true; this.pinchBase = this.radius; this.vTheta = this.vPhi = 0; }
-  pinch(scale: number) { this.radius = clamp(this.pinchBase / Math.max(0.05, scale), Orbit.R_MIN, Orbit.R_MAX); }
+  pinch(scale: number) {
+    this.radius = clamp(this.pinchBase / Math.max(0.05, scale), Orbit.R_MIN, Orbit.R_MAX);
+    // pinching all the way out while looking at something goes back to the whole room
+    if (this.focused && scale < 0.8) { this.focused = false; this.goal.copy(this.home); this.radius = Math.max(this.radius, this.homeRadius); }
+  }
   pinchEnd() { this.pinching = false; }
 
   /** Ease the camera towards the goal and point it at the room. */
@@ -66,9 +104,12 @@ export class Orbit {
       if (Math.abs(this.vTheta) < 0.01 && Math.abs(this.vPhi) < 0.01) this.vTheta = this.vPhi = 0;
     }
     const k = Math.min(1, dt * 10);
+    // the look-at point and a long zoom glide slower than a finger turn, so a fly-over reads as a move
+    const kf = Math.min(1, dt * 3.2);
+    this.target.lerp(this.goal, kf);
     this.cTheta += (this.theta - this.cTheta) * k;
     this.cPhi += (this.phi - this.cPhi) * k;
-    this.cRadius += (this.radius - this.cRadius) * k;
+    this.cRadius += (this.radius - this.cRadius) * (Math.abs(this.radius - this.cRadius) > 2 ? kf : k);
     const s = Math.sin(this.cPhi) * this.cRadius;
     camera.position.set(
       this.target.x + s * Math.sin(this.cTheta),
