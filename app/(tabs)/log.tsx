@@ -11,7 +11,7 @@ import { useStore } from '@/store/useStore';
 import { useRefreshRewards } from '@/hooks/useRefreshRewards';
 import { useTranslation } from '@/i18n';
 import { FONTS } from '@/constants/fonts';
-import { Appear, Button, Card, Corners, Label, RADIUS, STROKE, ScreenHeader, Sticker } from '@/components/ui/bxc';
+import { Appear, Button, Card, Corners, Label, RADIUS, STROKE, ScreenHeader } from '@/components/ui/bxc';
 import { useTheme } from '@/hooks/useTheme';
 import { analyzeFoodImage, logMeal } from '@/services/api';
 import { detectLiquidMl, addWater } from '@/services/waterTracker';
@@ -356,7 +356,9 @@ export default function LogScreen() {
           <Text style={{ fontFamily: FONTS.mono, fontSize: 12, color: c.accent, marginTop: 12, textTransform: 'uppercase' }}>{t('log.analyzing')}</Text>
         </View>
       ) : result ? (
-        <Sticker style={{ position: 'absolute', left: 16, bottom: 16 }}>{t('log.aiAnalyzed' as any)}</Sticker>
+        <View style={{ position: 'absolute', left: 14, bottom: 14, backgroundColor: '#0A0A0A', paddingHorizontal: 8, paddingVertical: 4 }}>
+          <Text style={{ fontFamily: FONTS.mono, fontSize: 11, color: '#FFD43B' }}>{t('log.aiAnalyzed' as any)}</Text>
+        </View>
       ) : null}
     </View>
   ) : null;

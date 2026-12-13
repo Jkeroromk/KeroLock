@@ -16,6 +16,8 @@ const jaJP = {
     plates: '今日の食事',
     streakDays: '{n}日連続',
     ofGoal: '目標 {goal}',
+    receiptTitle: '今日のレシート', eaten: '摂取済み', trainingBonus: 'トレーニング日',
+    receiptFooter: 'LOCK IN · あと {n}', receiptLocked: 'LOCKED · 今日はロック完了', receiptLogged: '記録済み',
   },
   log: {
     addToList: "リストに追加", viewList: "見る", listTitle: "記録待ちリスト", listSummary: "{n} 品 · {kcal} kcal · たんぱく質 {p}g", listTotal: "合計", listEmpty: "リストは空です。スキャンや撮影のあと「リストに追加」して、最後にまとめて記録できます。", clearList: "クリア", clearListConfirm: "リストをクリアしますか？", keepScanning: "追加を続ける", logAll: "すべて記録（{n}）", addedToList: "リストに追加 · {food}", listCount: "リストに {n} 品", loggedAll: "{n} 品を記録しました", logAllPartial: "{n} 品を保存できず、リストに残っています。少し待ってからもう一度。", removeItem: "削除", lessServing: "数量を減らす", moreServing: "数量を増やす",

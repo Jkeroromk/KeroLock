@@ -1,16 +1,14 @@
-import type { ReactNode } from 'react';
-import { View, Image } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { View, Image, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Text, TextInput } from '@/components/ui/Text';
 import { useTranslation } from '@/i18n';
-import { useTheme } from '@/hooks/useTheme';
-import { useStore } from '@/store/useStore';
 import { useCalorieStatus } from '@/lib/calorieStatus';
-import { useCalorieGoal } from '@/hooks/useDailyGoals';
 import { FONTS } from '@/constants/fonts';
-import { Bar, Button, Card, IconButton, Label, RADIUS, STROKE } from '@/components/ui/bxc';
-import { macroTargets } from '@/components/today/CaloriesCard';
-import { SODIUM_LIMIT_MG, fiberTarget, formatG, formatMg } from '@/lib/micros';
+import { Button } from '@/components/ui/bxc';
+import { ReceiptPaper, ReceiptRule, ReceiptRow, Marker, Barcode, Stamp, RECEIPT } from '@/components/ui/receipt';
+import { SODIUM_LIMIT_MG, formatG, formatMg } from '@/lib/micros';
 
 export interface FoodResult {
   food: string;
@@ -47,151 +45,144 @@ interface Props {
 
 const MACROS = ['protein', 'carbs', 'fat'] as const;
 
-/** AI / barcode result: hero card with kcal, macro bars (share of today's target) and save. */
+/** The receipt slides out of the printer slot when a result arrives. */
+function PrintIn({ children }: { children: ReactNode }) {
+  const [h, setH] = useState(0);
+  const y = useSharedValue(0);
+  useEffect(() => {
+    if (h > 0) {
+      y.value = -h;
+      y.value = withTiming(0, { duration: 650, easing: Easing.out(Easing.cubic) });
+    }
+  }, [h > 0]);
+  const anim = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));
+  return (
+    <View style={{ overflow: 'hidden', marginHorizontal: 8 }}>
+      <Animated.View style={[anim, { opacity: h > 0 ? 1 : 0 }]} onLayout={(e) => { if (!h) setH(e.nativeEvent.layout.height); }}>
+        {children}
+      </Animated.View>
+    </View>
+  );
+}
+
+/**
+ * AI / barcode result, printed as a receipt: name, kcal, macros, fiber and
+ * sodium, then what today looks like after logging it. The actions sit below
+ * the paper on the screen background.
+ */
 export default function ResultCard({ result, isEditing, editedData, saving, onEdit, onCancelEdit, onSaveEdit, onChange, onSaveMeal, onAddToList, when, hidePreview }: Props) {
-  const c = useTheme();
   const { t } = useTranslation();
-  const user = useStore((st) => st.user);
-  const { goal: calorieGoal } = useCalorieGoal();
   const projected = useCalorieStatus(result.calories);
   const projectedWarn = projected.level === 'over' || projected.level === 'way';
-  const targets = macroTargets(calorieGoal, user);
 
   const inputStyle = {
-    color: c.textPrimary, borderWidth: STROKE.control, borderColor: c.textPrimary, borderRadius: RADIUS.control,
-    paddingHorizontal: 10, paddingVertical: 8, backgroundColor: c.backgroundPrimary,
+    color: RECEIPT.ink, borderWidth: 1.5, borderColor: RECEIPT.ink, borderRadius: 4,
+    paddingHorizontal: 10, paddingVertical: 8, backgroundColor: '#FFFFFF', fontFamily: FONTS.mono,
   };
+  const highSodium = result.sodium != null && result.sodium >= SODIUM_LIMIT_MG / 2;
 
   return (
-    <Card variant="hero" padding={16} style={{ marginBottom: 14 }}>
-      {/* Name + kcal */}
-      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
-        {result.imageUrl && !isEditing ? (
-          <View style={{ width: 64, height: 64, borderRadius: 14, overflow: 'hidden', borderWidth: 1.5, borderColor: c.borderSecondary, backgroundColor: '#FFFFFF' }}>
-            <Image source={{ uri: result.imageUrl }} style={{ width: '100%', height: '100%' }} resizeMode="contain" accessibilityIgnoresInvertColors />
-          </View>
-        ) : null}
-        <View style={{ flex: 1 }}>
-          {isEditing ? (
-            <TextInput
-              value={editedData.food}
-              onChangeText={(v) => onChange('food', v)}
-              accessibilityLabel={t('log.foodName' as any)}
-              style={[inputStyle, { fontSize: 20, fontWeight: '800' }]}
-            />
-          ) : (
-            <Text style={{ fontSize: 24, fontWeight: '800', letterSpacing: -0.7, lineHeight: 26, color: c.textPrimary }}>
-              {result.food}
-            </Text>
-          )}
-          <Text style={{ fontFamily: FONTS.mono, fontSize: 11, color: c.textSecondary, marginTop: 6, textTransform: 'uppercase' }}>
-            {t('log.confidence')} {(result.confidence * 100).toFixed(0)}%
-          </Text>
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          {isEditing ? (
-            <TextInput
-              value={editedData.calories}
-              onChangeText={(v) => onChange('calories', v)}
-              keyboardType="numeric"
-              accessibilityLabel={t('log.calories')}
-              style={[inputStyle, { fontSize: 28, fontWeight: '800', minWidth: 92, textAlign: 'right' }]}
-            />
-          ) : (
-            <Text style={{ fontSize: 44, fontWeight: '800', letterSpacing: -2, lineHeight: 44, color: c.textPrimary }}>
-              {Math.round(result.calories)}
-            </Text>
-          )}
-          <Label style={{ fontSize: 10, marginTop: 4 }}>KCAL</Label>
-        </View>
-        {!isEditing ? (
-          <IconButton icon="create-outline" onPress={onEdit} accessibilityLabel={t('log.edit')} style={{ marginTop: -2 }} />
-        ) : null}
-      </View>
-
-      {/* Macros */}
-      <View style={{ flexDirection: 'row', gap: 12, marginTop: 16 }}>
-        {MACROS.map((key) => (
-          <View key={key} style={{ flex: 1 }}>
-            <Label style={{ fontSize: 10 }}>{t(`log.${key}`)}</Label>
-            {isEditing ? (
-              <TextInput
-                value={editedData[key]}
-                onChangeText={(v) => onChange(key, v)}
-                keyboardType="numeric"
-                accessibilityLabel={t(`log.${key}`)}
-                style={[inputStyle, { fontSize: 18, fontWeight: '800', marginTop: 4 }]}
-              />
-            ) : (
-              <>
-                <Text style={{ fontSize: 22, fontWeight: '800', letterSpacing: -0.6, color: c.textPrimary }}>
-                  {Math.round(result[key])}g
-                </Text>
-                <Bar progress={targets[key] > 0 ? result[key] / targets[key] : 0} height={8} style={{ marginTop: 4 }} />
-              </>
-            )}
-          </View>
-        ))}
-      </View>
-
-      {/* Fiber and sodium: share of the day's fiber target / sodium limit */}
-      {isEditing ? (
-        <View style={{ flexDirection: 'row', gap: 12, marginTop: 12 }}>
-          {(['fiber', 'sodium'] as const).map((key) => (
-            <View key={key} style={{ flex: 1 }}>
-              <Label style={{ fontSize: 10 }}>{t(`micros.${key}Unit` as any)}</Label>
-              <TextInput
-                value={editedData[key]}
-                onChangeText={(v) => onChange(key, v)}
-                keyboardType="numeric"
-                placeholder={t('micros.unknown' as any)}
-                placeholderTextColor={c.textSecondary}
-                accessibilityLabel={t(`micros.${key}Unit` as any)}
-                style={[inputStyle, { fontSize: 18, fontWeight: '800', marginTop: 4 }]}
-              />
+    <View style={{ marginBottom: 14 }}>
+      {/* Printer slot */}
+      <View style={{ height: 12, borderRadius: 4, backgroundColor: RECEIPT.ink, borderTopWidth: 2, borderTopColor: RECEIPT.marker }} />
+      <PrintIn>
+        <ReceiptPaper topEdge={false} padding={18}>
+          {/* Name */}
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+            {result.imageUrl && !isEditing ? (
+              <View style={{ width: 56, height: 56, borderWidth: 1, borderColor: RECEIPT.faint, backgroundColor: '#FFFFFF' }}>
+                <Image source={{ uri: result.imageUrl }} style={{ width: '100%', height: '100%' }} resizeMode="contain" accessibilityIgnoresInvertColors />
+              </View>
+            ) : null}
+            <View style={{ flex: 1 }}>
+              {isEditing ? (
+                <TextInput
+                  value={editedData.food}
+                  onChangeText={(v) => onChange('food', v)}
+                  accessibilityLabel={t('log.foodName' as any)}
+                  style={[inputStyle, { fontSize: 18, fontWeight: '800' }]}
+                />
+              ) : (
+                <Text style={{ fontSize: 21, fontWeight: '900', lineHeight: 27, color: RECEIPT.ink }}>{result.food}</Text>
+              )}
+              <Text style={{ fontFamily: FONTS.mono, fontSize: 11, color: RECEIPT.muted, marginTop: 4 }}>
+                {t('log.confidence')} {(result.confidence * 100).toFixed(0)}%
+              </Text>
             </View>
-          ))}
-        </View>
-      ) : (
-        <View style={{ flexDirection: 'row', gap: 12, marginTop: 14 }}>
-          <MicroCell
-            label={t('micros.fiber' as any)}
-            value={result.fiber == null ? null : `${formatG(result.fiber)} g`}
-            progress={result.fiber == null ? 0 : result.fiber / fiberTarget(calorieGoal)}
-            unknown={t('micros.unknown' as any)}
-          />
-          <MicroCell
-            label={t('micros.sodium' as any)}
-            value={result.sodium == null ? null : `${formatMg(result.sodium)} mg`}
-            progress={result.sodium == null ? 0 : result.sodium / SODIUM_LIMIT_MG}
-            // Half the day's sodium in one meal is worth a look.
-            high={result.sodium != null && result.sodium >= SODIUM_LIMIT_MG / 2}
-            unknown={t('micros.unknown' as any)}
-          />
-        </View>
-      )}
-      {!isEditing && result.sodium != null && result.sodium >= SODIUM_LIMIT_MG / 2 ? (
-        <Text style={{ fontSize: 12, lineHeight: 17, color: c.textSecondary, marginTop: 6 }}>
-          {t('micros.mealHighSodium' as any, { pct: String(Math.round((result.sodium / SODIUM_LIMIT_MG) * 100)) })}
-        </Text>
-      ) : null}
+            {!isEditing ? (
+              <Pressable onPress={onEdit} accessibilityRole="button" accessibilityLabel={t('log.edit')} hitSlop={8}
+                style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -8, marginRight: -10 }}>
+                <Ionicons name="create-outline" size={20} color={RECEIPT.ink} />
+              </Pressable>
+            ) : null}
+          </View>
 
-      {/* What today looks like after saving this */}
-      {!isEditing && !hidePreview && projected.enabled ? (
-        <View
-          style={{
-            flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, paddingVertical: 9, paddingHorizontal: 12,
-            borderRadius: 12, borderWidth: 2, borderColor: projectedWarn ? c.danger : c.divider,
-          }}
-        >
-          <Ionicons name={projectedWarn ? 'warning' : 'flag-outline'} size={16} color={projectedWarn ? c.danger : c.textSecondary} />
-          <Text style={{ flex: 1, fontSize: 13, lineHeight: 18, fontWeight: projectedWarn ? '700' : '500', color: projectedWarn ? c.textPrimary : c.textSecondary }}>
-            {projectedWarn
-              ? t('calorieWarn.previewOver' as any, { kcal: projected.over.toLocaleString() })
-              : t('calorieWarn.preview' as any, { total: projected.eaten.toLocaleString(), goal: projected.goal.toLocaleString() })}
-          </Text>
-        </View>
-      ) : null}
+          <ReceiptRule />
+
+          {isEditing ? (
+            <View style={{ gap: 8 }}>
+              {(['calories', ...MACROS, 'fiber', 'sodium'] as const).map((key) => (
+                <View key={key} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <Text style={{ flex: 1, fontFamily: FONTS.mono, fontSize: 14, color: RECEIPT.ink }}>
+                    {key === 'calories' ? t('log.calories') : key === 'fiber' || key === 'sodium' ? t(`micros.${key}Unit` as any) : t(`log.${key}`)}
+                  </Text>
+                  <TextInput
+                    value={editedData[key]}
+                    onChangeText={(v) => onChange(key, v)}
+                    keyboardType="numeric"
+                    placeholder={key === 'fiber' || key === 'sodium' ? t('micros.unknown' as any) : undefined}
+                    placeholderTextColor={RECEIPT.muted}
+                    accessibilityLabel={key === 'calories' ? t('log.calories') : key === 'fiber' || key === 'sodium' ? t(`micros.${key}Unit` as any) : t(`log.${key}`)}
+                    style={[inputStyle, { fontSize: 16, minWidth: 110, textAlign: 'right' }]}
+                  />
+                </View>
+              ))}
+            </View>
+          ) : (
+            <>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+                <Text style={{ fontFamily: FONTS.mono, fontSize: 14, color: RECEIPT.ink, marginBottom: 8 }}>KCAL</Text>
+                <Marker style={{ fontSize: 48, lineHeight: 52, fontWeight: '800', letterSpacing: -2, color: RECEIPT.ink }}>
+                  {Math.round(result.calories)}
+                </Marker>
+              </View>
+              {MACROS.map((key) => (
+                <ReceiptRow key={key} label={t(`log.${key}`)} value={`${Math.round(result[key])} g`} />
+              ))}
+              <ReceiptRow
+                label={t('micros.fiber' as any)}
+                value={result.fiber == null ? t('micros.unknown' as any) : `${formatG(result.fiber)} g`}
+                muted={result.fiber == null}
+              />
+              <ReceiptRow
+                label={t('micros.sodium' as any)}
+                value={result.sodium == null ? t('micros.unknown' as any) : `${formatMg(result.sodium)} mg`}
+                muted={result.sodium == null}
+                valueColor={highSodium ? RECEIPT.danger : undefined}
+              />
+              {highSodium ? (
+                <Text style={{ fontSize: 12, lineHeight: 17, color: RECEIPT.muted, marginTop: 4 }}>
+                  * {t('micros.mealHighSodium' as any, { pct: String(Math.round((result.sodium! / SODIUM_LIMIT_MG) * 100)) })}
+                </Text>
+              ) : null}
+
+              {/* What today looks like after saving this */}
+              {!hidePreview && projected.enabled ? (
+                <>
+                  <ReceiptRule />
+                  <Text style={{ fontFamily: FONTS.mono, fontSize: 13, lineHeight: 19, fontWeight: projectedWarn ? '700' : '400', color: projectedWarn ? RECEIPT.danger : RECEIPT.ink }}>
+                    {projectedWarn
+                      ? t('calorieWarn.previewOver' as any, { kcal: projected.over.toLocaleString() })
+                      : t('calorieWarn.preview' as any, { total: projected.eaten.toLocaleString(), goal: projected.goal.toLocaleString() })}
+                  </Text>
+                </>
+              ) : null}
+              <Barcode seed={result.food} height={28} style={{ marginTop: 14 }} />
+            </>
+          )}
+          {saving ? <Stamp label={t('today.receiptLogged' as any)} style={{ position: 'absolute', right: 20, top: 40, backgroundColor: RECEIPT.paper }} /> : null}
+        </ReceiptPaper>
+      </PrintIn>
 
       {!isEditing && when ? <View style={{ marginTop: 14 }}>{when}</View> : null}
 
@@ -224,28 +215,6 @@ export default function ResultCard({ result, isEditing, editedData, saving, onEd
           </>
         )}
       </View>
-    </Card>
-  );
-}
-
-/** Fiber or sodium in one meal: value plus its share of the day's target/limit. */
-function MicroCell({ label, value, progress, high, unknown }: {
-  label: string;
-  value: string | null;
-  progress: number;
-  high?: boolean;
-  unknown: string;
-}) {
-  const c = useTheme();
-  return (
-    <View style={{ flex: 1 }}>
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 6 }}>
-        <Label style={{ fontSize: 10 }}>{label}</Label>
-        <Text style={{ fontFamily: FONTS.mono, fontSize: 12, fontWeight: '700', color: value ? (high ? c.danger : c.textPrimary) : c.textSecondary }}>
-          {value ?? unknown}
-        </Text>
-      </View>
-      <Bar progress={Math.min(1, progress)} height={6} color={high ? c.danger : undefined} style={{ marginTop: 4, opacity: value ? 1 : 0.35 }} />
     </View>
   );
 }

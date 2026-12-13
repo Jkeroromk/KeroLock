@@ -16,6 +16,8 @@ const koKR = {
     plates: '오늘의 식사',
     streakDays: '{n}일 연속',
     ofGoal: '목표 {goal}',
+    receiptTitle: '오늘의 영수증', eaten: '섭취', trainingBonus: '운동일 추가',
+    receiptFooter: 'LOCK IN · {n} 남음', receiptLocked: 'LOCKED · 오늘 잠금 완료', receiptLogged: '기록됨',
   },
   log: {
     addToList: "목록에 추가", viewList: "보기", listTitle: "기록 대기 목록", listSummary: "{n}개 · {kcal} kcal · 단백질 {p}g", listTotal: "합계", listEmpty: "목록이 비어 있어요. 스캔하거나 사진을 찍고 \"목록에 추가\"한 뒤 한 번에 기록하세요.", clearList: "비우기", clearListConfirm: "목록을 비울까요?", keepScanning: "계속 추가", logAll: "모두 기록 ({n})", addedToList: "목록에 추가됨 · {food}", listCount: "목록에 {n}개", loggedAll: "{n}개 기록 완료", logAllPartial: "{n}개는 저장하지 못해 목록에 남아 있어요. 잠시 후 다시 시도하세요.", removeItem: "삭제", lessServing: "수량 줄이기", moreServing: "수량 늘리기",

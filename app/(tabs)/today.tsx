@@ -11,11 +11,10 @@ import { useTheme } from '@/hooks/useTheme';
 import { loadWater, addWater, undoLastWater, loadWaterGoal, saveWaterGoal, onWaterChange, DEFAULT_WATER_GOAL_ML, type WaterState } from '@/services/waterTracker';
 import { drinkOf, drinkAmounts, type DrinkKind } from '@/constants/drinks';
 import { logMeal } from '@/services/api';
-import CaloriesCard from '@/components/today/CaloriesCard';
+import TodayReceipt from '@/components/today/TodayReceipt';
 import { sumMicros } from '@/lib/micros';
 import DateHeader from '@/components/today/DateHeader';
 import HealthStatsCard from '@/components/today/HealthStatsCard';
-import MealsList from '@/components/today/MealsList';
 import WaterCard from '@/components/today/WaterCard';
 import { getHealthData, syncHealthData, isHealthAvailable, isHealthConnected, requestHealthPermissions } from '@/services/health';
 import ConnectHealthCard from '@/components/today/ConnectHealthCard';
@@ -166,12 +165,14 @@ export default function TodayScreen() {
 
   const calories = (
     <Appear index={0}>
-    <CaloriesCard
+    <TodayReceipt
+      meals={todayMeals}
       todayCalories={todayCalories}
       protein={macros.protein}
       carbs={macros.carbs}
       fat={macros.fat}
       micros={sumMicros(todayMeals)}
+      streak={streak}
     />
     </Appear>
   );
@@ -221,12 +222,6 @@ export default function TodayScreen() {
     </Appear>
   );
 
-  const meals = (
-    <Appear index={3}>
-      <MealsList meals={todayMeals} />
-    </Appear>
-  );
-
   const skeleton = (
     <View style={{ gap: DIMENSIONS.SPACING * 0.8 }}>
       <Skeleton height={180} borderRadius={24} />
@@ -249,7 +244,7 @@ export default function TodayScreen() {
 
   // Open iPhone Duo turned a quarter and stood up like a laptop: the day's
   // numbers on the top half (read at a glance), and a deck of things to tap on
-  // the bottom half — snap / workout / water in one column, meals in the other.
+  // the bottom half — snap / workout / water (meals are lines on the receipt).
   if (twoPane && tabletop) {
     return (
       <TabFocusFade>
@@ -279,9 +274,6 @@ export default function TodayScreen() {
                   {training}
                   {water}
                 </ScrollView>
-                <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 22, paddingBottom: tabInset }}>
-                  {meals}
-                </ScrollView>
               </View>
             )
           }
@@ -292,7 +284,7 @@ export default function TodayScreen() {
   }
 
   // Open iPhone Duo side by side (flat or half folded like a book), or any
-  // wide window: the day's numbers on the left page, snap / workout / meals on
+  // wide window: the day's receipt on the left page, snap / workout on
   // the right page, each side scrolling on its own.
   if (twoPane) {
     return (
@@ -325,7 +317,6 @@ export default function TodayScreen() {
                 <View>
                   {snap}
                   {training}
-                  {meals}
                 </View>
               )}
             </ScrollView>
@@ -353,7 +344,6 @@ export default function TodayScreen() {
                 {training}
                 {health}
                 {water}
-                {meals}
               </View>
             )}
           </View>
