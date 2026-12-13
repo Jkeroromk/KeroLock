@@ -7,6 +7,7 @@ import { Pet } from './pet';
 import { OBSTACLES, smooth } from './physics';
 import { plushMesh, type PlushAssets } from './plush';
 import { makeTextures, disposeTextures, type RoomTextures } from './textures';
+import { bakedMaterial, bakedShared, contactShadow, ensurePicAttr, pictureUv, type BakedAssets, type BakedShared } from './baked';
 import { HOME_ITEM, HOME_SLOTS, equippedLooks, type LookBySlot, type HomeSlot } from '@/constants/coupleHome';
 
 /**
@@ -121,6 +122,17 @@ export class World {
   /** Plush materials per style slot (set by usePlush); null while the room is toon. */
   private plush: Partial<Record<HomeSlot, THREE.MeshStandardMaterial[]>> | null = null;
   private plushExtras: { flowers: THREE.Group; oranges: THREE.Group } | null = null;
+  /** The plush room's own shell and furniture (hidden once the baked room is in). */
+  private plushRoom: THREE.Object3D[] = [];
+  /** The baked room (useBaked): shared light uniforms, materials per mesh, glow bits. */
+  private baked: {
+    shared: BakedShared;
+    mats: Record<string, THREE.ShaderMaterial>;
+    bulbs: THREE.InstancedMesh; bulbMat: THREE.MeshBasicMaterial;
+    sconceMat: THREE.MeshBasicMaterial; flame: THREE.Mesh;
+    lampLight: THREE.Color; stringColor: THREE.Color; accentColor: THREE.Color; shadeGlow: THREE.Color;
+    shadows: { o: THREE.Object3D; m: THREE.Mesh; r: number }[];
+  } | null = null;
   private frameCount = 0;
   private leftWall!: Wall;
 
@@ -498,6 +510,7 @@ export class World {
       m.scale.set(mx, 1, mz); // negative scale: three flips the winding for us
       m.receiveShadow = true;
       this.root.add(m);
+      this.plushRoom.push(m);
       return m;
     };
     for (const mx of [1, -1]) for (const mz of [1, -1]) mirrored(P.room_floor_q, floorMat, mx, mz);
@@ -595,6 +608,7 @@ export class World {
     shelf.scale.setScalar(2.3);
     front.decor.add(shelf);
     front.mats.push({ m: shelf.material as THREE.Material, base: 1 });
+    this.plushRoom.push(shelf);
 
     // furniture
     const rug = place(add('rug', plushMesh(P.rug, { shadow: false })), 0.3, 0.4, [4.3, 0.9, 4.3]);
@@ -633,6 +647,7 @@ export class World {
     lamp.add(plushMesh(P.lamp_base), add('lamp', plushMesh(P.lamp_shade)));
     const pouf = place(plushMesh(P.pouf), 2.95, -0.55, 1.0);
     this.root.add(rug, sofa, table, bed, bowl, plant, lamp, pouf);
+    this.plushRoom.push(rug, sofa, table, bed, plant, lamp, pouf);
     this.tappable(sofa, 'sofa');
     this.tappable(table, 'table');
     this.tappable(bed, 'bed');
@@ -661,6 +676,169 @@ export class World {
     this.me.usePlush(a);
     this.partner.usePlush(a);
     this.setFurniture(this.equipped);
+    if (this.baked) { this.hideOldRoom(); this.bakedLight(); }
+  }
+
+  /** Everything the baked room replaces: toon and plush shell, furniture and wall decor (not the bottles). */
+  private hideOldRoom() {
+    this.toonOnly.forEach((o) => { o.visible = false; });
+    this.plushRoom.forEach((o) => { o.visible = false; });
+    for (const c of this.corners) { c.corner.visible = c.capX.visible = c.capZ.visible = false; }
+    for (const w of this.walls) {
+      w.toon.forEach((o) => { o.visible = false; });
+      w.plush?.forEach((m) => { m.visible = false; });
+      // only the back wall keeps something: the water bottles on their shelf
+      w.decor.children.forEach((o) => { o.visible = o === this.bottles; });
+      w.decor.position.y = 0;
+      w.decor.visible = true;
+      for (const { m, base } of w.mats) { m.transparent = base < 1; m.opacity = base; }
+    }
+  }
+
+  /**
+   * The baked room (Blender, see baked.ts) over the plush or toon one: an
+   * open room with two walls, its light baked, so the walls no longer sink.
+   * People and 豆豆 stay real-time; furniture keeps its fixed spots (the same
+   * as the plush room's), so the floor plan and seats don't change.
+   */
+  useBaked(a: BakedAssets) {
+    if (this.baked) return;
+    const shared = bakedShared(a.info);
+    shared.uAlbedo.value = a.maps.albedo;
+    shared.uDay.value = a.maps.day;
+    shared.uNightMap.value = a.maps.night;
+    shared.uLayers.value = a.maps.layers;
+    const mats: Record<string, THREE.ShaderMaterial> = {};
+    const pics: Record<string, THREE.Texture> = { pic_board: this.tex.boardSoft, pic_0: this.tex.framePics[0], pic_1: this.tex.framePics[1] };
+    const STATIC = new Set(['shell', 'floor', 'walls', 'rug', 'decor']);
+    const meshes: Record<string, THREE.Mesh> = {};
+    for (const name of a.info.meshes) {
+      // a copy: the loaded pack is cached for the next visit, and this one gets moved about
+      const g = a.meshes[name].clone();
+      if (pics[name]) pictureUv(g); else ensurePicAttr(g);
+      const m = new THREE.Mesh(g, (mats[name] = bakedMaterial(shared, pics[name])));
+      if (!STATIC.has(name)) {
+        // furniture pops when tapped: scale it about its own foot, not the room's origin
+        g.computeBoundingBox();
+        const b = g.boundingBox!;
+        const c = new THREE.Vector3((b.min.x + b.max.x) / 2, b.min.y, (b.min.z + b.max.z) / 2);
+        g.translate(-c.x, -c.y, -c.z);
+        m.position.copy(c);
+      }
+      m.matrixAutoUpdate = true;
+      meshes[name] = m;
+      this.root.add(m);
+    }
+    // the lamp is one thing to tap (base + shade)
+    const lamp = new THREE.Group();
+    lamp.position.copy(meshes.lamp_base.position);
+    for (const k of ['lamp_base', 'lamp_shade']) { meshes[k].position.sub(lamp.position); lamp.add(meshes[k]); }
+    this.root.add(lamp);
+    const plant = new THREE.Group();
+    plant.position.copy(meshes.plant_pot.position);
+    for (const k of ['plant_pot', 'plant_leaves']) { meshes[k].position.sub(plant.position); plant.add(meshes[k]); }
+    this.root.add(plant);
+    if (this.plushExtras) {
+      // the plant styles' flowers / oranges, where the plush plant had them
+      const holder = new THREE.Group();
+      holder.position.set(3.15, 0, -3.15);
+      holder.scale.setScalar(1.6);
+      holder.add(this.plushExtras.flowers, this.plushExtras.oranges);
+      this.root.add(holder);
+    }
+
+    this.tappable(meshes.sofa, 'sofa');
+    this.tappable(meshes.table, 'table');
+    this.tappable(meshes.bed, 'bed');
+    this.tappable(lamp, 'lamp');
+    this.tappable(meshes.pic_board, 'board');
+    this.tappable(meshes.pic_0, 'frame', null, 0);
+    this.tappable(meshes.pic_1, 'frame', null, 1);
+    const winHit = new THREE.Mesh(new THREE.CircleGeometry(0.85, 20), new THREE.MeshBasicMaterial({ visible: false }));
+    winHit.position.set(0.6, 1.95, -3.85);
+    this.root.add(this.tappable(winHit, 'window'));
+    const at = (o: THREE.Object3D, y: number) => new THREE.Vector3(o.position.x, y, o.position.z);
+    this.anchorsOf.set(meshes.table, at(meshes.table, 1.2));
+    this.anchorsOf.set(meshes.sofa, at(meshes.sofa, 1.3));
+    this.anchorsOf.set(meshes.bed, at(meshes.bed, 0.9));
+    this.anchorsOf.set(lamp, at(lamp, 2.4));
+    this.anchorsOf.set(winHit, winHit.position.clone());
+
+    // the water bottles stand on the baked shelf (back wall, x 1.9 … 3.5, top 1.76)
+    this.bottles.position.set(1.35, -0.04, -0.14);
+    this.bottles.children.forEach((o, i) => { o.visible = i < 6; });
+    this.root.updateMatrixWorld(true);
+    this.anchorsOf.set(this.bottles, this.bottles.localToWorld(new THREE.Vector3(1.4, 2.5, 0.3)));
+    this.objectAnchor.copy(this.anchorsOf.get(this.bottles)!);
+
+    // glow: string-light bulbs, the sconce and the candle flame light up at night
+    const bulbMat = new THREE.MeshBasicMaterial({ color: '#E9DFCF' });
+    const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.045, 10, 6), bulbMat, a.info.bulbs.length);
+    const mtx = new THREE.Matrix4();
+    a.info.bulbs.forEach((p, i) => bulbs.setMatrixAt(i, mtx.makeTranslation(p[0], p[1], p[2])));
+    const sconceMat = new THREE.MeshBasicMaterial({ color: '#F2E6D2' });
+    const sconce = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 10), sconceMat);
+    sconce.position.set(...a.info.sconce);
+    sconce.scale.set(0.6, 1, 1); // flat against the left wall (its depth is x)
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 6), new THREE.MeshBasicMaterial({ color: '#FFC46B' }));
+    flame.position.set(...a.info.flame);
+    this.root.add(bulbs, sconce, flame);
+
+    // people and 豆豆 aren't in the bake: a soft shadow under each, and no shadow maps
+    const shadows = ([[this.me.root, 0.9], [this.partner.root, 0.9], [this.pet.root, 0.75]] as const).map(([o, r]) => {
+      const m = contactShadow();
+      m.scale.setScalar(r);
+      this.root.add(m);
+      return { o, m, r };
+    });
+    this.sun.castShadow = false;
+
+    // the plush room's floor plan, without the front wall's bookcase
+    const set = (name: string, x0: number, x1: number, z0: number, z1: number) => {
+      const o = OBSTACLES.find((b) => b.name === name);
+      if (o) Object.assign(o, { x0, x1, z0, z1 }); else OBSTACLES.push({ name, x0, x1, z0, z1 });
+    };
+    set('sofa', -3.95, -2.05, -0.55, 1.75);
+    set('table', 1.6, 2.8, -2.5, -1.3);
+    set('plant', 2.55, 3.95, -3.95, -2.55);
+    set('lamp', -3.7, -2.9, -3.6, -2.8);
+    set('bookcase', 99, 99, 99, 99);
+    set('pouf', 2.5, 3.4, -1.0, -0.1);
+    set('bed', -2.75, -0.45, -3.75, -1.45);
+    for (const v of [this.me, this.partner]) { v.seatX = -2.5; v.seatY = 0.61; v.standX = -1.75; }
+    this.pet.bedLift = 0.21 * 2.4;
+
+    this.baked = {
+      shared, mats, bulbs, bulbMat, sconceMat, flame, shadows,
+      lampLight: new THREE.Color(a.info.colors.lamp),
+      stringColor: new THREE.Color(a.info.colors.string),
+      accentColor: new THREE.Color(a.info.colors.accent),
+      shadeGlow: new THREE.Color('#FFE2A8'),
+    };
+    this.wordsOnWalls = false;
+    this.hideOldRoom();
+    this.setFurniture(this.equipped);
+    this.bakedLight();
+  }
+
+  /** Push day/night and the lamp into the baked room's light uniforms. */
+  private bakedLight() {
+    const b = this.baked;
+    if (!b) return;
+    const k = this.nightK;
+    const u = b.shared;
+    u.uNight.value = k;
+    u.uExposure.value = 1 + 0.27 * k;
+    u.uLamp.value.copy(b.lampLight).multiplyScalar(this.lampOn ? 0.2 + 0.8 * k : 0);
+    u.uString.value.copy(b.stringColor).multiplyScalar(k);
+    u.uAccent.value.copy(b.accentColor).multiplyScalar(k);
+    b.mats.lamp_shade.uniforms.uEmit.value.copy(b.shadeGlow).multiplyScalar(this.lampOn ? 0.08 + 0.35 * k : 0);
+    b.bulbMat.color.set('#E9DFCF').lerp(TMP_C.set('#FFE7A8'), k);
+    b.sconceMat.color.set('#F2E6D2').lerp(TMP_C.set('#FFF0D0'), k);
+    b.flame.visible = k > 0.3;
+    // people and 豆豆 are lit live: at night by the room's warm lamps, not moonlight
+    this.hemi.color.set('#FFF6E0').lerp(TMP_C.set('#FFC796'), k);
+    this.hemi.intensity = 1.35 + (0.95 - 1.35) * k;
   }
 
   // ── props from React ──
@@ -691,7 +869,8 @@ export class World {
   toggleLamp() {
     this.lampOn = !this.lampOn;
     this.lampLight.intensity = this.lampOn ? 1.1 : 0;
-    this.lampShade.color.set(this.lampOn ? this.lampColors.on : '#B9B7AE');
+    if (!this.baked) this.lampShade.color.set(this.lampOn ? this.lampColors.on : '#B9B7AE');
+    this.bakedLight();
   }
 
   /** Show the couple's furniture styles (slot → item id; missing slots use the free default). */
@@ -702,12 +881,22 @@ export class World {
     for (const slot of HOME_SLOTS) {
       const it = HOME_ITEM[this.furniture[slot]];
       if (!it) continue;
+      if (this.baked) {
+        const mats = this.baked.mats;
+        for (const name of BAKED_SLOT[slot] ?? []) mats[name]?.uniforms.uTint.value.set(it.tint);
+        if (slot === 'lamp') {
+          const l = it.look as LookBySlot['lamp'];
+          this.baked.lampLight.set(l.light);
+          this.baked.shadeGlow.set(l.shade);
+        }
+      }
       if (this.plush) {
         this.plush[slot]?.forEach((m) => m.color.set(it.tint));
         if (slot === 'lamp') { const l = it.look as LookBySlot['lamp']; this.lampColors = { on: it.tint, light: l.light }; this.lampLight.color.set(l.light); }
         if (slot === 'plant' && this.plushExtras) { const l = it.look as LookBySlot['plant']; this.plushExtras.flowers.visible = l.extra === 'flowers'; this.plushExtras.oranges.visible = l.extra === 'oranges'; }
         continue;
       }
+      if (this.baked) continue;
       switch (slot) {
         case 'sofa': { const l = it.look as LookBySlot['sofa']; fx.sofaSeat.color.set(l.seat); fx.sofaBack.color.set(l.back); fx.sofaPillow.color.set(l.pillow); break; }
         case 'rug': { const l = it.look as LookBySlot['rug']; fx.rugOuter.color.set(l.outer); fx.rugInner.color.set(l.inner); break; }
@@ -878,10 +1067,19 @@ export class World {
       this.hemi.intensity = 1.35 + (0.45 - 1.35) * k;
       this.sun.intensity = 1.6 + (0.2 - 1.6) * k;
       this.bg.copy(DAY).lerp(NIGHT, k);
+      this.bakedLight();
+    }
+    if (this.baked) {
+      for (const sh of this.baked.shadows) {
+        sh.o.getWorldPosition(tmp);
+        sh.m.position.set(tmp.x, 0.035, tmp.z);
+        sh.m.visible = sh.o.visible;
+      }
     }
   }
 
   private updateWalls(dt: number, cam: THREE.Vector3, target: THREE.Vector3) {
+    if (this.baked) return; // the baked room is open on two sides: its walls always stand
     const vx = cam.x - target.x, vz = cam.z - target.z;
     const len = Math.hypot(vx, vz) || 1;
     for (const w of this.walls) {
@@ -980,6 +1178,11 @@ export class World {
 /** How far a plush wall has slid into the floor when shown (0..1) — its rounded top stays out. */
 const sunk = (shown: number) => -(1 - shown) * (WALL_H - 0.3);
 
+const TMP_C = new THREE.Color();
+/** Furniture slot → the baked meshes its tint colours. */
+const BAKED_SLOT: Partial<Record<HomeSlot, string[]>> = {
+  sofa: ['sofa'], rug: ['rug'], wall: ['walls'], floor: ['floor'], lamp: ['lamp_shade'], plant: ['plant_leaves'], bed: ['bed'], table: ['table'],
+};
 const DAY = new THREE.Color('#F2F1EC');
 const NIGHT = new THREE.Color('#2A2F45');
 

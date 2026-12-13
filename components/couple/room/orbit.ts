@@ -18,6 +18,8 @@ export class Orbit {
   private readonly goal = new THREE.Vector3(0, 0.9, 0);
   private homeRadius = 21.5;
   focused = false;
+  /** Sideways range (radians); null turns all the way round. */
+  private thetaRange: [number, number] | null = null;
   // where the finger wants the camera …
   theta = Math.PI / 4;
   phi = 1.073;
@@ -58,6 +60,20 @@ export class Orbit {
     this.vTheta = this.vPhi = 0;
   }
 
+  /** Keep the camera on the room's open sides (the baked room has two walls only). */
+  limitTheta(min: number, max: number) {
+    this.thetaRange = [min, max];
+    const mid = (min + max) / 2;
+    // bring a turned-round camera back to the nearest equivalent angle first
+    const wrap = (a: number) => a - Math.round((a - mid) / (2 * Math.PI)) * 2 * Math.PI;
+    this.theta = this.clampTheta(wrap(this.theta));
+    this.cTheta = wrap(this.cTheta);
+  }
+
+  private clampTheta(t: number) {
+    return this.thetaRange ? clamp(t, this.thetaRange[0], this.thetaRange[1]) : t;
+  }
+
   /** Back to the whole room. */
   unfocus() {
     if (!this.focused) return;
@@ -73,7 +89,7 @@ export class Orbit {
   /** Finger moved by (dx, dy) points since the last event. */
   drag(dx: number, dy: number) {
     if (this.pinching) return;
-    this.theta -= dx * this.perPoint;
+    this.theta = this.clampTheta(this.theta - dx * this.perPoint);
     this.phi = clamp(this.phi - dy * this.perPoint, Orbit.PHI_MIN, Orbit.PHI_MAX);
   }
 
@@ -96,7 +112,7 @@ export class Orbit {
   /** Ease the camera towards the goal and point it at the room. */
   update(dt: number, camera: THREE.Camera) {
     if (!this.dragging && (this.vTheta !== 0 || this.vPhi !== 0)) {
-      this.theta += this.vTheta * dt;
+      this.theta = this.clampTheta(this.theta + this.vTheta * dt);
       this.phi = clamp(this.phi + this.vPhi * dt, Orbit.PHI_MIN, Orbit.PHI_MAX);
       const decay = Math.exp(-dt * 4);
       this.vTheta *= decay;

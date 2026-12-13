@@ -34,3 +34,7 @@ yarn-error.*
 
 # Claude Code local settings (machine-specific, may contain secrets)
 .claude/settings.local.json
+
+# scratch output (Blender previews, .blend files)
+.tmp/
+assets/couple/3d/.raw/
