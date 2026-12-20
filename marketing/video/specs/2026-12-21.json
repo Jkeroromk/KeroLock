@@ -1,0 +1,22 @@
+{"videos":[
+{"id":"V1","langs":["en","zh"],"scenes":[
+ {"scene":"today","ms":4000,"caption":{"en":"Christmas walk?\n*It counts too*","zh":"圣诞散步\n*也算数*"}},
+ {"scene":"today","ms":3500,"caption":{"en":"Steps from *Apple Health*","zh":"步数来自\n*Apple健康*"}},
+ {"scene":"buddy","ms":3500,"caption":{"en":"10k steps: *he grows*","zh":"走够一万步 *它长大*"}}]},
+{"id":"V2","langs":["en","zh"],"scenes":[
+ {"scene":"today","ms":4000,"caption":{"en":"Big dinner tonight?\n*Check what's left*","zh":"今晚大餐？\n*先看还剩多少*"}},
+ {"scene":"log","ms":3500,"caption":{"en":"Log lunch *as usual*","zh":"午饭*照常记*"}},
+ {"scene":"today","ms":3500,"caption":{"en":"A plan, *not guilt*","zh":"是计划 *不是负罪感*"}}]},
+{"id":"V3","langs":["en","zh"],"scenes":[
+ {"scene":"train","ms":4500,"caption":{"en":"My app noticed\nmy *squat PR*","zh":"App发现我\n深蹲*破纪录*了"}},
+ {"scene":"train","ms":3500,"caption":{"en":"It flags *new records*","zh":"自动标出*新纪录*"}},
+ {"scene":"today","ms":3000,"caption":{"en":"Next time: *a bit heavier*","zh":"下次 *再加一点*"}}]},
+{"id":"V4","langs":["en","zh"],"scenes":[
+ {"scene":"buddy","ms":4500,"caption":{"en":"My friends\n*pat my dog*","zh":"朋友会来\n*摸我的狗*"}},
+ {"scene":"buddy","ms":3500,"caption":{"en":"Every pat = *a little growth*","zh":"每摸一下 *长一点*"}},
+ {"scene":"today","ms":3000,"caption":{"en":"Pat theirs back *today*","zh":"今天*摸回去*"}}]},
+{"id":"V5","langs":["en","zh"],"scenes":[
+ {"scene":"buddy","ms":3500,"caption":{"en":"Dear Santa,\nmy buddy wants:","zh":"圣诞老人\n我的豆豆想要："}},
+ {"scene":"today","ms":3500,"caption":{"en":"*3 meals logged*","zh":"*记满三餐*"}},
+ {"scene":"train","ms":3500,"caption":{"en":"*1 workout.* That's it.","zh":"*练一次* 就够了"}}]}
+]}
